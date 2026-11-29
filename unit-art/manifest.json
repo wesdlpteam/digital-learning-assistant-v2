@@ -1,0 +1,655 @@
+{
+  "v": 1,
+  "units": {
+    "Glen Waverley|Year 3|How the World Works": {
+      "file": "glen-waverley--year-3--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of an ice cube melting on a tray beside a clay pot and a thermometer"
+    },
+    "Glen Waverley|Year 3|How We Express Ourselves": {
+      "file": "glen-waverley--year-3--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a paint palette, paintbrush, film clapperboard and musical notes"
+    },
+    "Glen Waverley|Year 3|How We Organise Ourselves": {
+      "file": "glen-waverley--year-3--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a lightbulb, a rolling robot ball and an envelope travelling between two tablets"
+    },
+    "Glen Waverley|Year 3|Sharing the Planet": {
+      "file": "glen-waverley--year-3--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of soil layers with a seedling, pebbles and a crystal"
+    },
+    "Glen Waverley|Year 3|Where We Are in Place and Time": {
+      "file": "glen-waverley--year-3--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a folded map with a route, a compass and a coastline"
+    },
+    "Glen Waverley|Year 3|Who We Are": {
+      "file": "glen-waverley--year-3--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of two speech bubbles, a puzzle-piece heart and a sprouting plant"
+    },
+    "Elsternwick|Year 3|How We Express Ourselves": {
+      "file": "elsternwick--year-3--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a glowing festival lantern, festive bunting flags, a patterned drum and floating stars"
+    },
+    "Elsternwick|Year 3|How We Organise Ourselves": {
+      "file": "elsternwick--year-3--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of balanced justice scales, a wooden gavel, a ribbon-tied scroll and a civic shield emblem"
+    },
+    "Elsternwick|Year 3|How the World Works": {
+      "file": "elsternwick--year-3--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a laboratory microscope, a bubbling conical flask, a magnifying glass and a glowing lightbulb"
+    },
+    "Elsternwick|Year 3|Sharing the Planet": {
+      "file": "elsternwick--year-3--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a spiky desert cactus, a broad leaf with water droplets, winged seeds and a circular leaf loop"
+    },
+    "Elsternwick|Year 3|Where We Are in Place and Time": {
+      "file": "elsternwick--year-3--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a spyglass telescope, a sailing ship on waves, a vintage compass rose and a star"
+    },
+    "Elsternwick|Year 3|Who We Are": {
+      "file": "elsternwick--year-3--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a faceted heart, stacked balance stones, interlocking rings and a glowing spark"
+    },
+    "Elsternwick|Prep|How We Express Ourselves": {
+      "file": "elsternwick--prep--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of an open pop-up storybook, a wooden castle, a paper crown, and a glowing campfire lantern."
+    },
+    "Elsternwick|Prep|How We Organise Ourselves": {
+      "file": "elsternwick--prep--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of cosy neighbourhood cottages, a metal watering can, a woven basket, and garden stepping stones."
+    },
+    "Elsternwick|Prep|How the World Works": {
+      "file": "elsternwick--prep--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a magnifying glass, a bubbling glass beaker, an observation jar with a leaf, and a wooden specimen tray."
+    },
+    "Elsternwick|Prep|Sharing the Planet": {
+      "file": "elsternwick--prep--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a wooden birdhouse, a curled fern frond, a bee silhouette over a wildflower, and a mossy hollow log."
+    },
+    "Elsternwick|Prep|Who We Are": {
+      "file": "elsternwick--prep--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of side-by-side wooden swings, a picnic blanket, a bicycle helmet, and a bowl of fruit."
+    },
+    "Elsternwick|Year 1|How We Express Ourselves": {
+      "file": "elsternwick--year-1--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a sun peeking behind a raincloud alongside a brass drum, a ribbon streamer, and a blooming daisy."
+    },
+    "Elsternwick|Year 1|How We Organise Ourselves": {
+      "file": "elsternwick--year-1--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a ladder fire truck, a street postbox, a stack of books, and a park streetlamp."
+    },
+    "Elsternwick|Year 1|How the World Works": {
+      "file": "elsternwick--year-1--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a spiral nautilus shell, a honeycomb tile, a tree trunk cross-section, and geometric pattern blocks."
+    },
+    "Elsternwick|Year 1|Sharing the Planet": {
+      "file": "elsternwick--year-1--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a rooted young tree, a cotton stem, a wooden bowl of berries, and a climbing vine."
+    },
+    "Elsternwick|Year 1|Where We Are in Place and Time": {
+      "file": "elsternwick--year-1--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stilted coastal house, an earthen dome dwelling, a solar-tiled roof, and an arched wooden doorway."
+    },
+    "Elsternwick|Year 1|Who We Are": {
+      "file": "elsternwick--year-1--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a rounded safety bollard, a skipping rope, a water flask, and a plush reading cushion."
+    },
+    "Elsternwick|Year 2|How We Express Ourselves": {
+      "file": "elsternwick--year-2--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of an artist palette with brushes, a sculpted clay vase, a folded paper crane, and a framed abstract canvas."
+    },
+    "Elsternwick|Year 2|How We Organise Ourselves": {
+      "file": "elsternwick--year-2--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a market stall canopy, a crate of apples, a brass balance scale, and a rolled blueprint with a compass."
+    },
+    "Elsternwick|Year 2|How the World Works": {
+      "file": "elsternwick--year-2--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a horseshoe magnet, a spinning wooden top, a rope pulley wheel, and a streamlined glider."
+    },
+    "Elsternwick|Year 2|Sharing the Planet": {
+      "file": "elsternwick--year-2--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a compost barrel, a rainwater tank, a potted sapling, and a solar garden lantern."
+    },
+    "Elsternwick|Year 2|Where We Are in Place and Time": {
+      "file": "elsternwick--year-2--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stone lighthouse, a botanical glasshouse, a stone arch bridge, and a plain brass sundial."
+    },
+    "Elsternwick|Year 2|Who We Are": {
+      "file": "elsternwick--year-2--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of matching teacups on saucers, an open umbrella, a braided bracelet, and a tabletop lantern."
+    },
+    "Elsternwick|Year 4|How We Express Ourselves": {
+      "file": "elsternwick--year-4--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a vintage telephone, a drawing tablet with stylus, a film reel, and a broadcast antenna."
+    },
+    "Elsternwick|Year 4|How We Organise Ourselves": {
+      "file": "elsternwick--year-4--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of interlocking gears, a curved railway bridge, a train carriage, and connected transit nodes."
+    },
+    "Elsternwick|Year 4|How the World Works": {
+      "file": "elsternwick--year-4--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a tabletop microscope, a fern terrarium, a glass dropper pipette, and a funnel flask."
+    },
+    "Elsternwick|Year 4|Sharing the Planet": {
+      "file": "elsternwick--year-4--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a eucalyptus branch with gum nuts, a winding river bend, sandstone rocks, and campfire stones beneath southern stars."
+    },
+    "Elsternwick|Year 4|Where We Are in Place and Time": {
+      "file": "elsternwick--year-4--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a vintage travel trunk, a sailing ship, a brass pocket compass, and a winding mountain trail."
+    },
+    "Elsternwick|Year 4|Who We Are": {
+      "file": "elsternwick--year-4--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a wooden ship helm wheel, a lighthouse beam, a timber lectern, and a geometric compass star."
+    },
+    "Elsternwick|Year 5|How We Express Ourselves": {
+      "file": "elsternwick--year-5--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a megaphone, a light-splitting glass prism, a magnifying lens, and a stage spotlight."
+    },
+    "Elsternwick|Year 5|How We Organise Ourselves": {
+      "file": "elsternwick--year-5--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a canvas tote bag, a refillable glass bottle, a wooden crate with a leaf sprig, and a pinwheel turbine."
+    },
+    "Elsternwick|Year 5|How the World Works": {
+      "file": "elsternwick--year-5--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a latticed truss tower, a cup anemometer, a curved seawall, and a coiled rope."
+    },
+    "Elsternwick|Year 5|Sharing the Planet": {
+      "file": "elsternwick--year-5--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of an olive branch, a balanced brass scale, a folded paper crane, and a glowing stone lantern."
+    },
+    "Elsternwick|Year 5|Where We Are in Place and Time": {
+      "file": "elsternwick--year-5--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a ship anchor, a blank parchment scroll, a eucalyptus tree beside a stone wall, and a brass astrolabe."
+    },
+    "Elsternwick|Year 5|Who We Are": {
+      "file": "elsternwick--year-5--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a forked stone pathway, a brass lantern, a suspended plumb bob, and a balanced rock cairn."
+    },
+    "Elsternwick|Year 6|How We Express Ourselves": {
+      "file": "elsternwick--year-6--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a sprouting sapling in a jar, a soaring paper glider, a spiral sketchbook, and a brass bell."
+    },
+    "Elsternwick|Year 6|How We Organise Ourselves": {
+      "file": "elsternwick--year-6--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a tri-fold display board, a tabletop globe, a stack of journals, and a presentation microphone."
+    },
+    "Elsternwick|Year 6|How the World Works": {
+      "file": "elsternwick--year-6--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a wind turbine, a tilted solar panel, a waterwheel, and a glowing light bulb."
+    },
+    "Elsternwick|Year 6|Sharing the Planet": {
+      "file": "elsternwick--year-6--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a terraced rooftop garden, a timber boardwalk over reeds, coastal mangroves, and a stone water weir."
+    },
+    "Elsternwick|Year 6|Where We Are in Place and Time": {
+      "file": "elsternwick--year-6--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stone obelisk, a glass hourglass, a civic bell tower, and a layered rock cliff."
+    },
+    "Elsternwick|Year 6|Who We Are": {
+      "file": "elsternwick--year-6--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a hanging chrysalis and butterfly silhouette, a brass kaleidoscope tube, a slender birch tree, and a rippling pond."
+    },
+    "Elsternwick|3 Year Old Kinder|Sharing the Planet": {
+      "file": "elsternwick--3-year-old-kinder--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a small garden trowel, a sprouting acorn, smooth river pebbles, and a leafy twig."
+    },
+    "Glen Waverley|Prep|How We Express Ourselves": {
+      "file": "glen-waverley--prep--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a glowing glass lantern, a sun-peeking raincloud, two interlocking wooden hearts, and a hanging wind chime."
+    },
+    "Glen Waverley|Prep|How We Organise Ourselves": {
+      "file": "glen-waverley--prep--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a bundle of wheat stalks, a ceramic mixing bowl, a wooden rolling pin, and a scored round loaf of bread."
+    },
+    "Glen Waverley|Prep|How the World Works": {
+      "file": "glen-waverley--prep--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of an inclined wooden ramp, a smooth glass marble, a porous cork cube, and a coiled metal spring."
+    },
+    "Glen Waverley|Prep|Where We Are in Place and Time": {
+      "file": "glen-waverley--prep--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a branching oak tree silhouette, a hinged oval locket, a stitched patchwork quilt, and a wooden keepsake box."
+    },
+    "Glen Waverley|Prep|Who We Are": {
+      "file": "glen-waverley--prep--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of open wooden cubbies, a lidded bento lunchbox, a wide-brimmed sun hat, and a ceramic cup holding sharpened pencils."
+    },
+    "Glen Waverley|Year 1|How We Express Ourselves": {
+      "file": "glen-waverley--year-1--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a pleated stage curtain, a wooden marionette cross-bar with strings, a shadow-play screen with a flying bird silhouette, and a wooden yarn spool."
+    },
+    "Glen Waverley|Year 1|How We Organise Ourselves": {
+      "file": "glen-waverley--year-1--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a wheeled cargo bicycle, a domed postbox, a stack of hardcover books, and a brass school bell."
+    },
+    "Glen Waverley|Year 1|How the World Works": {
+      "file": "glen-waverley--year-1--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a curved horseshoe magnet, a four-blade pinwheel, a wooden sailboat, and a swinging pendulum bob."
+    },
+    "Glen Waverley|Year 1|Sharing the Planet": {
+      "file": "glen-waverley--year-1--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a symmetrical butterfly silhouette, a coiled snail shell, a hanging chrysalis on a twig, and an open nectar blossom."
+    },
+    "Glen Waverley|Year 1|Where We Are in Place and Time": {
+      "file": "glen-waverley--year-1--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a carved wooden spinning top, a tin wind-up train, a brass oil lantern, and a blank tablet frame."
+    },
+    "Glen Waverley|Year 1|Who We Are": {
+      "file": "glen-waverley--year-1--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stylized brain silhouette, a balanced cairn of flat river stones, two interlocking puzzle rings, and a steaming ceramic mug."
+    },
+    "Glen Waverley|Year 2|How We Express Ourselves": {
+      "file": "glen-waverley--year-2--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of an open pop-up storybook, a trio of paintbrushes, a glass inkwell with a dip nib, and a folded paper crane."
+    },
+    "Glen Waverley|Year 2|How We Organise Ourselves": {
+      "file": "glen-waverley--year-2--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of three interlocking cogwheels, a flanged pipe valve, a curved parcel chute, and a branching railway track switch."
+    },
+    "Glen Waverley|Year 2|How the World Works (Materials)": {
+      "file": "glen-waverley--year-2--how-the-world-works-materials.webp",
+      "v": "20261130",
+      "alt": "Illustration of a paper-making deckle frame, a glass apothecary bottle, a folded corrugated parcel box, and a rotating compost drum."
+    },
+    "Glen Waverley|Year 2|How the World Works (Solar System)": {
+      "file": "glen-waverley--year-2--how-the-world-works-solar-system.webp",
+      "v": "20261130",
+      "alt": "Illustration of a tripod brass telescope, a ringed planet with a crescent moon, a brass armillary sphere, and a cluster of four-pointed stars."
+    },
+    "Glen Waverley|Year 2|Sharing the Planet": {
+      "file": "glen-waverley--year-2--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a falling water droplet, a ribbed rainwater tank, a curved irrigation pipe with a tap, and a circular stone well."
+    },
+    "Glen Waverley|Year 2|Where We Are in Place and Time": {
+      "file": "glen-waverley--year-2--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of an iron skeleton key, a brick heritage archway, an excavation trowel with a brush, and a blank contour scroll."
+    },
+    "Glen Waverley|Year 2|Who We Are": {
+      "file": "glen-waverley--year-2--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a clay water pitcher, a ribbon-tied gift box, an umbrella sheltering a small sprout, and two angled wooden chairs."
+    },
+    "Glen Waverley|Year 4|How We Express Ourselves": {
+      "file": "glen-waverley--year-4--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a framed geometric canvas, a wooden cello body, a sculpted ceramic amphora, and a glowing filament lightbulb."
+    },
+    "Glen Waverley|Year 4|How We Organise Ourselves": {
+      "file": "glen-waverley--year-4--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a balanced two-pan scale, a wooden gavel, a brass directional compass, and a stone keystone arch."
+    },
+    "Glen Waverley|Year 4|How the World Works": {
+      "file": "glen-waverley--year-4--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a bamboo drinking flask, a glass beaker with a fern frond, a gridded solar panel, and a hexagonal honeycomb tile."
+    },
+    "Glen Waverley|Year 4|Sharing the Planet": {
+      "file": "glen-waverley--year-4--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a leafy eucalyptus branch with gum nuts, a winding river bend beside sandstone rocks, a ring of campfire stones, and a carved wooden canoe."
+    },
+    "Glen Waverley|Year 4|Where We Are in Place and Time": {
+      "file": "glen-waverley--year-4--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a brass maritime astrolabe, a three-masted wooden ship, a collapsible brass spyglass, and a tilted terrestrial globe."
+    },
+    "Glen Waverley|Year 4|Who We Are": {
+      "file": "glen-waverley--year-4--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a circular rose window, a carved stone lotus blossom, a hanging brass temple lamp, and a crescent moon lantern."
+    },
+    "Glen Waverley|Year 5|How We Express Ourselves": {
+      "file": "glen-waverley--year-5--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a drafting compass, a blank grid scroll, a geometric prototype block, and an angled stage spotlight."
+    },
+    "Glen Waverley|Year 5|How We Organise Ourselves": {
+      "file": "glen-waverley--year-5--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a beaded wooden abacus, a woven harvest basket, a brass-hinged savings chest, and a stack of blank tokens."
+    },
+    "Glen Waverley|Year 5|How the World Works": {
+      "file": "glen-waverley--year-5--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a triangular glass prism with light beams, a wind-carved sandstone arch, a ribbed cactus pad, and a magnifying lens."
+    },
+    "Glen Waverley|Year 5|Sharing the Planet": {
+      "file": "glen-waverley--year-5--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a young tree sapling with roots, a slatted timber boardwalk, a wooden bird nesting box, and a metal watering can."
+    },
+    "Glen Waverley|Year 5|Where We Are in Place and Time": {
+      "file": "glen-waverley--year-5--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a prospector pan with nuggets, a timber pickaxe, a strapped travel trunk, and a eucalyptus-lined creek bend."
+    },
+    "Glen Waverley|Year 5|Who We Are": {
+      "file": "glen-waverley--year-5--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a chambered nautilus shell, a budding flower beside a full bloom, a rope reef knot, and a shielded laptop with a padlock."
+    },
+    "Glen Waverley|Year 6|How We Express Ourselves": {
+      "file": "glen-waverley--year-6--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a flared brass megaphone, a perforated studio microphone, a cinema film reel, and a broadcast radio tower."
+    },
+    "Glen Waverley|Year 6|How the World Works": {
+      "file": "glen-waverley--year-6--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a bubbling conical glass flask, a looped wire circuit with a glowing bulb, a geared planetary orrery, and a Bunsen burner."
+    },
+    "Glen Waverley|Year 6|Sharing the Planet": {
+      "file": "glen-waverley--year-6--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a woven reusable tote bag, a three-blade wind turbine, a leafy branch in a wooden crate, and a stitched fabric repair patch."
+    },
+    "Glen Waverley|Year 6|Where We Are in Place and Time": {
+      "file": "glen-waverley--year-6--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a riveted steel truss bridge, a vintage steam locomotive, a buckled canvas suitcase, and a sandstone ridge beneath southern stars."
+    },
+    "Glen Waverley|3 Year Old Kinder|Who We Are": {
+      "file": "glen-waverley--3-year-old-kinder--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a gabled wooden playhouse, a stack of wooden rings, a blooming sunflower in a clay pot, and a curved garden bench."
+    },
+    "Glen Waverley|3 Year Old Kinder|Where We Are in Place and Time": {
+      "file": "glen-waverley--3-year-old-kinder--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stepping-stone path, a timber footbridge, an acorn beside an oak sprout, and a swinging rope seat."
+    },
+    "Glen Waverley|3 Year Old Kinder|How We Express Ourselves": {
+      "file": "glen-waverley--3-year-old-kinder--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a small wooden weaving frame, stacked river pebbles, a spiral seashell, and a repurposed tin drum with sticks."
+    },
+    "Glen Waverley|3 Year Old Kinder|How the World Works": {
+      "file": "glen-waverley--3-year-old-kinder--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a cylindrical torch casting a light cone, a wooden block with a shadow, a cut-glass crystal, and a domed nightlight."
+    },
+    "Glen Waverley|4 Year Old Kinder|Who We Are": {
+      "file": "glen-waverley--4-year-old-kinder--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of interlocking wooden puzzle pieces, a woven willow nest with wooden eggs, a round braided floor mat, and a wooden teapot with two cups."
+    },
+    "Glen Waverley|4 Year Old Kinder|Where We Are in Place and Time": {
+      "file": "glen-waverley--4-year-old-kinder--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of tiny knit booties, a buckled canvas backpack, a sprouting bean seed in a jar, and a wooden stepping stool."
+    },
+    "Glen Waverley|4 Year Old Kinder|How We Express Ourselves": {
+      "file": "glen-waverley--4-year-old-kinder--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a wooden thumb piano, a geometric mosaic tile, a ribbon-tailed kite, and a swirling clay pottery bowl."
+    },
+    "St Kilda|Prep|How We Express Ourselves": {
+      "file": "st-kilda--prep--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a glowing paper festival lantern, a celebration cake with a candle, triangular bunting and a ribbon-tied gift box."
+    },
+    "St Kilda|Prep|How We Organise Ourselves": {
+      "file": "st-kilda--prep--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a rescue helmet, a stethoscope, a garden watering can and interlocking jigsaw puzzle pieces."
+    },
+    "St Kilda|Prep|Sharing the Planet": {
+      "file": "st-kilda--prep--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a two-leaf sprout, a garden trowel, a water droplet and a circular arrow loop."
+    },
+    "St Kilda|Prep|Who We Are": {
+      "file": "st-kilda--prep--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a simplified brain silhouette, an apple and water bottle, a skipping rope and a crescent moon on a cloud."
+    },
+    "St Kilda|Year 1|How We Express Ourselves": {
+      "file": "st-kilda--year-1--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a paintbrush and palette, a musical eighth note, a swirling ribbon streamer and a speech bubble."
+    },
+    "St Kilda|Year 1|How We Organise Ourselves": {
+      "file": "st-kilda--year-1--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of an apple and wheat sheaf, meshing gears, a delivery truck silhouette and a woven shopping basket."
+    },
+    "St Kilda|Year 1|How the World Works": {
+      "file": "st-kilda--year-1--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a sun and raincloud, a waterproof rain boot, a knit scarf and a rooftop weathervane."
+    },
+    "St Kilda|Year 1|Sharing the Planet": {
+      "file": "st-kilda--year-1--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a honeybee silhouette, hexagonal honeycomb cells, a rooted leaf and a desert cactus."
+    },
+    "St Kilda|Year 1|Where We Are in Place and Time": {
+      "file": "st-kilda--year-1--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a ribbon-tied storybook, an ammonite fossil, an antique skeleton key and a riveted wooden trunk."
+    },
+    "St Kilda|Year 1|Who We Are": {
+      "file": "st-kilda--year-1--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a spinning top, wooden game pawn tokens, a sports whistle and a playground ball."
+    },
+    "St Kilda|Year 2|How We Express Ourselves": {
+      "file": "st-kilda--year-2--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a patterned ceramic vase, a brass oil lamp, a woven textile medallion and a carved wooden heirloom chest."
+    },
+    "St Kilda|Year 2|How We Organise Ourselves": {
+      "file": "st-kilda--year-2--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a fern frond, a dragonfly silhouette, a solar monitoring drone and a magnifying glass over microbes."
+    },
+    "St Kilda|Year 2|How the World Works": {
+      "file": "st-kilda--year-2--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a wind turbine, a solar panel, a lightbulb with a lightning bolt and an electric plug."
+    },
+    "St Kilda|Year 2|Sharing the Planet": {
+      "file": "st-kilda--year-2--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a eucalyptus bough, a wooden nesting box, a winding river with stones and a woven reed basket."
+    },
+    "St Kilda|Year 2|Where We Are in Place and Time": {
+      "file": "st-kilda--year-2--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a vintage travel suitcase, a trail map, a hiking backpack and a mountain peak with a winding trail."
+    },
+    "St Kilda|Year 2|Who We Are": {
+      "file": "st-kilda--year-2--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of stacked river pebbles, a faceted heart crystal, a figure-eight rope knot and an origami star."
+    },
+    "St Kilda|Year 3|How We Express Ourselves": {
+      "file": "st-kilda--year-3--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a megaphone with sound waves, a retro microphone, a paper airplane and a broadcast antenna."
+    },
+    "St Kilda|Year 3|How We Organise Ourselves": {
+      "file": "st-kilda--year-3--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of an open laptop, a brass padlock, a compass needle and a protective shield."
+    },
+    "St Kilda|Year 3|How the World Works": {
+      "file": "st-kilda--year-3--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a melting ice cube, a steaming glass flask, a corked glass jar and a coiled metal spring."
+    },
+    "St Kilda|Year 3|Sharing the Planet": {
+      "file": "st-kilda--year-3--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a tectonic mountain ridge, a curling storm wave, an emergency lantern and a leaf shoot sprouting beside cracked stone."
+    },
+    "St Kilda|Year 3|Where We Are in Place and Time": {
+      "file": "st-kilda--year-3--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stepped city skyline, a street tramcar, an arched aqueduct bridge and a water tower."
+    },
+    "St Kilda|Year 3|Who We Are": {
+      "file": "st-kilda--year-3--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a heart with a pulse waveform, a running shoe, a bowl of berries and greens and a sandglass timer."
+    },
+    "St Kilda|Year 4|How We Express Ourselves": {
+      "file": "st-kilda--year-4--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a theatre spotlight, an acoustic cello silhouette, a glass prism and a classic metronome."
+    },
+    "St Kilda|Year 4|How We Organise Ourselves": {
+      "file": "st-kilda--year-4--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a vegetable crate, a collection jar with a heart shape, a folded blanket and a shelter roof."
+    },
+    "St Kilda|Year 4|How the World Works": {
+      "file": "st-kilda--year-4--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a truss suspension bridge, a triangular girder, a set-square and divider and a brick arch."
+    },
+    "St Kilda|Year 4|Sharing the Planet": {
+      "file": "st-kilda--year-4--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a sandstone rock outcrop, a wooden canoe silhouette, campfire stones and southern stars."
+    },
+    "St Kilda|Year 4|Where We Are in Place and Time": {
+      "file": "st-kilda--year-4--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a ship helm wheel, a brass sextant, an anchor with rope and a rocky coastal headland."
+    },
+    "St Kilda|Year 4|Who We Are": {
+      "file": "st-kilda--year-4--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a pocket compass, a lighthouse with a beam, a conductor baton and a guiding star over a mountain peak."
+    },
+    "St Kilda|Year 5|How We Express Ourselves": {
+      "file": "st-kilda--year-5--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a broken cookie-cutter mold, an origami crane, a kaleidoscope tube and a sapling rising from a square frame."
+    },
+    "St Kilda|Year 5|How We Organise Ourselves": {
+      "file": "st-kilda--year-5--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a market stall canopy, stacked coins, a yarn spool with shears and a two-pan balance scale."
+    },
+    "St Kilda|Year 5|How the World Works": {
+      "file": "st-kilda--year-5--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a rolled design scroll and pencil, a circuit microchip, a wheeled rover silhouette and a water-filtration pitcher."
+    },
+    "St Kilda|Year 5|Sharing the Planet": {
+      "file": "st-kilda--year-5--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a banksia seed cone, a wooden rain barrel, a dry-stone garden terrace and coastal tussock grass."
+    },
+    "St Kilda|Year 5|Where We Are in Place and Time": {
+      "file": "st-kilda--year-5--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a brass astrolabe, a dry-stone boundary wall, a ship hull silhouette and overlapping viewing lenses."
+    },
+    "St Kilda|Year 5|Who We Are": {
+      "file": "st-kilda--year-5--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stained-glass mosaic medallion, interlocking rings, a wooden arch bridge and a tabletop lantern."
+    },
+    "St Kilda|Year 6|How We Express Ourselves": {
+      "file": "st-kilda--year-6--how-we-express-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a stylized Earth globe, a camera shutter aperture, a cinema film reel and a fountain pen nib."
+    },
+    "St Kilda|Year 6|How We Organise Ourselves": {
+      "file": "st-kilda--year-6--how-we-organise-ourselves.webp",
+      "v": "20261130",
+      "alt": "Illustration of a classical parliament building, a wooden ballot box, a wooden gavel and three nested concentric rings."
+    },
+    "St Kilda|Year 6|How the World Works": {
+      "file": "st-kilda--year-6--how-the-world-works.webp",
+      "v": "20261130",
+      "alt": "Illustration of a planetary orrery with Earth, a crescent moon, a radiant sun disc and a tidal wave under stars."
+    },
+    "St Kilda|Year 6|Sharing the Planet": {
+      "file": "st-kilda--year-6--sharing-the-planet.webp",
+      "v": "20261130",
+      "alt": "Illustration of a rooted tree, a sea turtle silhouette, a sea kelp frond and a balance beam with a leaf and a cog."
+    },
+    "St Kilda|Year 6|Where We Are in Place and Time": {
+      "file": "st-kilda--year-6--where-we-are-in-place-and-time.webp",
+      "v": "20261130",
+      "alt": "Illustration of a flight arc over an ocean horizon, a canvas duffel bag, a mortar and pestle with spices and an arched doorway."
+    },
+    "St Kilda|Year 6|Who We Are": {
+      "file": "st-kilda--year-6--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a bullseye target with an arrow, a stitched journal, an umbrella canopy and connected constellation nodes."
+    },
+    "Glen Waverley|Year 6|Who We Are": {
+      "file": "elsternwick--year-3--who-we-are.webp",
+      "v": "20261130",
+      "alt": "Illustration of a faceted heart, stacked balance stones, interlocking rings and a glowing spark"
+    }
+  }
+}
