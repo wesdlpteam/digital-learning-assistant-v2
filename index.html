@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Wesley Digital Learning Assistant</title>
-<script>window.APP_VERSION='2026-11-26-3';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
+<script>window.APP_VERSION='2026-11-30-1';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpolygon points='19,3 10,17 15,17 13,29 22,15 17,15' fill='%23CDEB45'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='26' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='6' r='1.5' fill='%237ED957' opacity='0.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -690,6 +690,8 @@ function linkifyDesc(text){
 
 // Data is loaded from data.json — edit that file (via Excel) to update lessons
 let D = [];
+var UNIT_ART_MAP = {};
+var _artManifestPromise = (typeof fetch==='function' ? fetch('unit-art/manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(m){if(m&&m.units&&typeof m.units==='object')UNIT_ART_MAP=m.units;}).catch(function(){}) : Promise.resolve());
 function showLoadFailure_(){
   var app=document.getElementById('app');
   if(app)app.innerHTML="<div class=\"load-fail\" role=\"alert\">⚠️ The unit list couldn't load. Check your internet connection, then try again.<br><button type=\"button\" onclick=\"location.reload()\">Try again</button></div>";
@@ -705,13 +707,14 @@ fetch('data.json')
   .catch(showLoadFailure_)
   .then(data => { if(!data) return; D = data;
     var go = function(){ try{ if(typeof readHash==='function')readHash(); R(); loadLeaderboard(); }catch(e){ try{console.error(e);}catch(_){} showRenderFailure_(); } };
+    var ready = [_artManifestPromise];
     if(_pilotMode==='v3'){
-      fetch(_pilotUrl,{cache:'no-cache'})
+      ready.push(fetch(_pilotUrl,{cache:'no-cache'})
         .then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
         .then(p => { D = applyPilotV3_(D, p); })
-        .catch(() => {})
-        .then(go);
-    } else go();
+        .catch(() => {}));
+    }
+    Promise.all(ready).then(go);
   });
 
 // Approved tool list for the "I have a tool in mind" picker. Sourced from
@@ -1986,9 +1989,32 @@ const NEON_UNIT_ART={
   "Where We Are in Place and Time":{v:"--art-wwaipt",alt:"Illustration of a folded map with a route, a compass and a coastline"},
   "Who We Are":{v:"--art-wwa",alt:"Illustration of two speech bubbles, a puzzle-piece heart and a sprouting plant"}
 };
-function getNeonArt_(theme){
-  var base=String(theme||'').replace(/\s*\([^)]*\)\s*$/,'').trim();
-  return NEON_UNIT_ART[theme]||NEON_UNIT_ART[base]||null;
+function safeUnitArtFile_(f){
+  return typeof f==='string'&&/^[a-z0-9][a-z0-9._-]*\.(webp|png)$/i.test(f)?f:'';
+}
+function neonArtStyle_(art){
+  if(!art)return '';
+  if(art.url)return ' style="--art:url(\''+art.url+'\')"';
+  if(art.v)return ' style="--art:var('+art.v+')"';
+  return '';
+}
+function getNeonArt_(theme,campusName,yearLevel){
+  var th=String(theme||'').trim();
+  var base=th.replace(/\s*\([^)]*\)\s*$/,'').trim();
+  var fallback=NEON_UNIT_ART[th]||NEON_UNIT_ART[base]||null;
+  var ca=String(campusName||'').trim();
+  if(/^st\.?\s*kilda(\s+(rd|road))?$/i.test(ca))ca='St Kilda';
+  var yl=String(yearLevel||'').trim();
+  var map=(typeof UNIT_ART_MAP!=='undefined'&&UNIT_ART_MAP)?UNIT_ART_MAP:null;
+  if(map&&ca&&yl&&th){
+    var entry=map[ca+'|'+yl+'|'+th];
+    var fn=entry?safeUnitArtFile_(entry.file):'';
+    if(fn){
+      var ver=entry.v?('?v='+encodeURIComponent(String(entry.v))):'';
+      return {url:'unit-art/'+fn+ver,alt:String(entry.alt||(fallback&&fallback.alt)||'')};
+    }
+  }
+  return fallback;
 }
 var _neonCleanups=[];
 var _neonSeqActive=0;
@@ -2166,12 +2192,12 @@ h+='</div>';}
 else if(v==="units"){
 const us=gu(ca,yl);
 h+='<header class="c5-view-head"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill-chip" style="background:'+CC[ca]+';color:'+CTX[ca]+'">'+escapeHtml(CN[ca])+'</span><span class="tag">'+escapeHtml(yl)+'</span></div><h2 class="sec-title">Units of Inquiry</h2></header><div class="c5-unit-grid">';
-us.forEach((u,i)=>{const tc=TC[u.th]||"#888";const tcl=TCL[u.th]||"#CDEB45";const art=getNeonArt_(u.th);const ideaCnt=Array.isArray(u.s)?u.s.filter(function(x){return x&&x.t&&x.t.indexOf('Planner Needed')===-1;}).length:0;
-h+='<div class="uc" role="button" tabindex="0" style="--u-acc:'+tcl+'" onclick="nv(\'ui\','+i+')"><div class="c5-home-unit"'+(art?' style="--art:var('+art.v+')"':'')+'><div><div class="uc-top"><span class="pill-chip" style="background:'+tcl+';color:#0B0D10">'+(ideaCnt?(ideaCnt+' ideas'):'Needs planner')+'</span><span style="color:'+tcl+'">'+nico('chevronRight',16)+'</span></div><div class="uc-name">'+escapeHtml(u.th)+'</div>'+(u.ci?'<div class="uc-ci">'+escapeHtml(u.ci)+'</div>':'')+'</div>'+(art?'<span class="c5-home-art" aria-hidden="true"></span>':'')+'</div></div>';});
+us.forEach((u,i)=>{const tc=TC[u.th]||"#888";const tcl=TCL[u.th]||"#CDEB45";const art=getNeonArt_(u.th,u.ca||CN[ca]||ca,yl);const ideaCnt=Array.isArray(u.s)?u.s.filter(function(x){return x&&x.t&&x.t.indexOf('Planner Needed')===-1;}).length:0;
+h+='<div class="uc" role="button" tabindex="0" style="--u-acc:'+tcl+'" onclick="nv(\'ui\','+i+')"><div class="c5-home-unit"'+neonArtStyle_(art)+'><div><div class="uc-top"><span class="pill-chip" style="background:'+tcl+';color:#0B0D10">'+(ideaCnt?(ideaCnt+' ideas'):'Needs planner')+'</span><span style="color:'+tcl+'">'+nico('chevronRight',16)+'</span></div><div class="uc-name">'+escapeHtml(u.th)+'</div>'+(u.ci?'<div class="uc-ci">'+escapeHtml(u.ci)+'</div>':'')+'</div>'+(art?'<span class="c5-home-art" aria-hidden="true"></span>':'')+'</div></div>';});
 h+='</div>';}
 
 else if(v==="detail"){
-const us=gu(ca,yl),u=us[ui];if(!u){S.v='units';S.ui=null;R();return;}const tc=TC[u.th]||"#888";const tcl=TCL[u.th]||"#CDEB45";const em=TE[u.th]||"💡";const unitArt=getNeonArt_(u.th);
+const us=gu(ca,yl),u=us[ui];if(!u){S.v='units';S.ui=null;R();return;}const tc=TC[u.th]||"#888";const tcl=TCL[u.th]||"#CDEB45";const em=TE[u.th]||"💡";const unitArt=getNeonArt_(u.th,u.ca||CN[ca]||ca,yl);
 
 var _uoiCaEnc=encAttr_(CN[ca]||ca),_uoiYlEnc=encAttr_(yl),_uoiThEnc=encAttr_(u.th);
 var _existingProposal=getLocalUoiProposal(CN[ca]||ca,yl,u.th);
@@ -2179,7 +2205,7 @@ var _pendingBanner=_existingProposal?'<div class="uoi-pending-pill">✓ Submitte
 
 var lois=splitLinesOfInquiry(u.lo||'');
 h+='<section class="c5-bento-hero">';
-h+='<div class="c5-hero-card'+(unitArt?' has-art':'')+'"'+(unitArt?' style="--art:var('+unitArt.v+')"':'')+'><canvas class="c5-hero-canvas" id="c5HeroCanvas"></canvas><div class="c5-hero-content"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="pill-chip" style="background:'+tcl+';color:#0B0D10">'+escapeHtml(yl)+' · '+escapeHtml(CN[ca])+'</span></div><h1>'+escapeHtml(u.th)+'</h1>'+(u.ci?'<p class="c5-ci">“'+escapeHtml(u.ci)+'”</p>':'')+'</div>'+(unitArt?'<div class="c5-hero-art" role="img" aria-label="'+escapeHtml(unitArt.alt)+'"></div>':'')+'</div>';
+h+='<div class="c5-hero-card'+(unitArt?' has-art':'')+'"'+neonArtStyle_(unitArt)+'><canvas class="c5-hero-canvas" id="c5HeroCanvas"></canvas><div class="c5-hero-content"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="pill-chip" style="background:'+tcl+';color:#0B0D10">'+escapeHtml(yl)+' · '+escapeHtml(CN[ca])+'</span></div><h1>'+escapeHtml(u.th)+'</h1>'+(u.ci?'<p class="c5-ci">“'+escapeHtml(u.ci)+'”</p>':'')+'</div>'+(unitArt?'<div class="c5-hero-art" role="img" aria-label="'+escapeHtml(unitArt.alt)+'"></div>':'')+'</div>';
 
 h+='<div class="loi-box"'+((u.lo && String(u.lo).trim())?'':' style="border-style:dashed"')+'><div style="min-width:0">'+_pendingBanner;
 if(u.lo && String(u.lo).trim()){

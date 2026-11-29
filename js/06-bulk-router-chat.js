@@ -985,7 +985,7 @@ async function loadUoiProposals(){
 }
 
 async function approveUoiProposal(id){
-  if(!confirm('Approve this teacher edit?\n\n• Their Central Idea / Lines of Inquiry will be applied to data.json\n• 6 lesson ideas auto-generated and published (needs both Central Idea + Lines of Inquiry)\n• Committed + pushed to GitHub\n\nProceed?'))return;
+  if(!confirm('Approve this teacher edit?\n\n• Their Central Idea / Lines of Inquiry will be applied to data.json\n• 6 lesson ideas auto-generated and published (needs both Central Idea + Lines of Inquiry)\n• Custom unit icon redrawn and published\n• Committed + pushed to GitHub\n\nProceed?'))return;
   try {
     const payload = withGASToken({ action: 'approveUoiProposal', id: id });
     const response = await fetch(SCRIPT_URL, {
@@ -1009,7 +1009,7 @@ async function approveUoiProposal(id){
       setStatus('The unit was updated, but the proposal list could not be marked as approved. Please refresh the list; do not approve it again.', 'error');
       return;
     }
-    setStatus(`✓ Approved — ${result.changes ? result.changes.length : 0} field(s) updated. ${result.ideasGenerated ? '6 lesson ideas generated and published.' : 'Ideas not generated (needs both Central Idea and Lines of Inquiry) — run Inspire All when ready.'}`, 'success');
+    setStatus(`✓ Approved — ${result.changes ? result.changes.length : 0} field(s) updated. ${result.ideasGenerated ? '6 lesson ideas generated and published.' : 'Ideas not generated (needs both Central Idea and Lines of Inquiry) — run Inspire All when ready.'}${result.artGenerated ? ' Custom unit icon redrawn.' : ''}`, 'success');
     await loadUoiProposals();
     if(typeof loadFromDrive === 'function'){
       await loadFromDrive();
@@ -1178,6 +1178,40 @@ function renderEntry(idx){
     document.getElementById('regen-all-result').innerHTML='';
     document.getElementById('btn-regen-all').disabled=false;
     document.getElementById('btn-regen-all').textContent=`Generate 6 new suggestions for ${e.yl}`;
+  }
+  const artBtn=document.getElementById('btn-redraw-unit-art');
+  const artSt=document.getElementById('unit-art-regen-status');
+  if(artBtn){artBtn.disabled=false;artBtn.textContent='Redraw unit icon';}
+  if(artSt){artSt.innerHTML='';}
+}
+
+async function redrawCurrentUnitIcon(){
+  if(CURRENT_ENTRY_IDX===null)return;
+  const e=DATA[CURRENT_ENTRY_IDX];
+  if(!e)return;
+  const btn=document.getElementById('btn-redraw-unit-art');
+  const st=document.getElementById('unit-art-regen-status');
+  if(btn){btn.disabled=true;btn.textContent='Drawing icon…';}
+  if(st)st.innerHTML='<span style="font-size:12px;color:var(--dim)">Generating custom icon from Central Idea and Lines of Inquiry…</span>';
+  try{
+    const resp=await fetch(SCRIPT_URL,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(withGASToken({action:'regenerateUnitArt',ca:e.ca,yl:e.yl,th:e.th}))
+    });
+    const result=await resp.json();
+    if(result.error){
+      if(st)st.innerHTML=`<span style="font-size:12px;color:#ff8080">${esc(result.error)}</span>`;
+      setStatus('Unit icon error: '+result.error,'error');
+    } else {
+      if(st)st.innerHTML=`<span style="font-size:12px;color:var(--lime)">✓ New unit icon published (${esc(result.file||'done')}). Refresh the public site to see it.</span>`;
+      setStatus('✓ Unit icon redrawn and published.','success');
+    }
+  }catch(err){
+    if(st)st.innerHTML=`<span style="font-size:12px;color:#ff8080">${esc(err.message)}</span>`;
+    setStatus('Unit icon failed: '+err.message,'error');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='Redraw unit icon';}
   }
 }
 
