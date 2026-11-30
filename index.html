@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Wesley Digital Learning Assistant</title>
-<script>window.APP_VERSION='2026-11-30-1';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
+<script>window.APP_VERSION='2026-11-30-2';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpolygon points='19,3 10,17 15,17 13,29 22,15 17,15' fill='%23CDEB45'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='26' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='6' r='1.5' fill='%237ED957' opacity='0.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -240,22 +240,26 @@ button.c5-crumb:hover{color:#FFF;text-decoration:underline;text-underline-offset
 .sg-pilot-note{font-size:12.5px;line-height:1.5;color:var(--mt);margin:0 0 14px}
 .sg-section{margin-top:12px;margin-bottom:14px}
 .sg-refs{margin:0 0 14px}
-.sg-ref-link{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ac);text-decoration:none;padding:8px 13px;background:rgba(205,235,69,.08);border-radius:10px;margin:0 8px 6px 0;border:1px solid rgba(205,235,69,.22);transition:background .15s}
-.sg-ref-link:hover{background:rgba(205,235,69,.18);color:#fff}
+.sg-ref-link{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:#DDD6FE;text-decoration:none;padding:7px 14px;background:rgba(167,139,250,.11);border-radius:999px;margin:0 8px 6px 0;border:1px solid rgba(167,139,250,.38);transition:transform .15s,border-color .15s,background .15s}
+.sg-ref-link:hover{transform:translateY(-1px);border-color:#A78BFA;background:rgba(167,139,250,.22);color:#fff}
 .sg-ref-doc{background:rgba(126,217,87,.1);border-color:rgba(126,217,87,.24);color:var(--ac2)}
 .sg-ref-doc:hover{background:rgba(126,217,87,.22);color:#fff}
 .sg-label{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--mt);margin-bottom:6px}
 .sg-label svg{width:15px;height:15px;flex-shrink:0}
 .vb{background:#1A1F28;border:1px solid rgba(205,235,69,.28);border-left:3px solid var(--ac);padding:12px 15px;border-radius:11px;font-size:13.5px;color:#E7F69E;line-height:1.58}
 
-.sg-lesson-btn{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 14px;text-decoration:none;background:rgba(205,235,69,.1);border:1px solid rgba(205,235,69,.38);border-radius:999px;color:#ECF8A3;font-size:13px;font-weight:700;letter-spacing:-.1px;transition:transform .15s,border-color .15s,background .15s;max-width:100%}
+.sg-lesson-btn{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin:0 0 14px;padding:8px 14px;text-decoration:none;background:rgba(205,235,69,.1);border:1px solid rgba(205,235,69,.38);border-radius:999px;color:#ECF8A3;font-size:13px;font-weight:700;letter-spacing:-.1px;transition:transform .15s,border-color .15s,background .15s;max-width:100%}
 .sg-lesson-btn:hover{transform:translateY(-1px);border-color:var(--ac);background:rgba(205,235,69,.18);color:#fff}
+.c5-stem-card .sg-lesson-btn{background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.45);color:#FDE68A}
+.c5-stem-card .sg-lesson-btn:hover{border-color:#F5A623;background:rgba(245,166,35,.22);color:#fff}
 .sg-lesson-ico{width:22px;height:22px;border-radius:7px;background:rgba(205,235,69,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px}
+.c5-stem-card .sg-lesson-ico{background:rgba(245,166,35,.22)}
 .sg-lesson-main{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sg-lesson-arrow{margin-left:4px;font-size:13px;opacity:.85;flex-shrink:0}
 
 /* Why + Diff toggles & drawers */
 .c5-meta-toggles{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.c5-meta-toggles:empty{display:none;margin:0}
 .sg-why-btn,.sg-diff-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid #2A313E;color:#B8C1CE;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
 .sg-why-btn:hover,.sg-diff-btn:hover{border-color:#465266;color:#FFF;background:rgba(255,255,255,.06)}
 .sg-why-btn[aria-expanded="true"]{border-color:rgba(205,235,69,.48);background:rgba(205,235,69,.09);color:#ECF8A3}
@@ -646,6 +650,125 @@ function toggleDiffScreen_(btn){
   btn.setAttribute('aria-expanded',opening?'true':'false');
   if(opening&&typeof trackInteraction==='function'){trackInteraction('diff_open',btn.getAttribute('data-tool')||'');}
 }
+function splitUnitSugs_(u){
+  var curList=(u&&Array.isArray(u.s))?u.s:[];
+  var hasStemFlag=curList.some(function(x){return !!(x&&x.stem);});
+  if(hasStemFlag){
+    var mainSugs=[],stemSug=null;
+    curList.forEach(function(x){
+      if(!x)return;
+      if(x.stem&&!stemSug)stemSug=x;
+      else if(!x.stem)mainSugs.push(x);
+    });
+    return {mainSugs:mainSugs,stemSug:stemSug};
+  }
+  var mainN=(u&&u._pilot&&u._pilot.n)||5;
+  return {mainSugs:curList.slice(0,mainN),stemSug:curList.length>mainN?curList[mainN]:null};
+}
+function lessonLinkLabel_(url){
+  var s=String(url||'').trim();
+  if(!s)return '';
+  var m=/^https?:\/\/([^\/:?#]+)(.*)$/i.exec(s);
+  var host=(m?m[1]:'').toLowerCase();
+  var path=(m?m[2]:'').toLowerCase();
+  if(host==='abc.net.au'||host.slice(-11)==='.abc.net.au'){
+    return /^\/btn(\/|$)/.test(path)?'Open BTN classroom story':'Open ABC Education resource';
+  }
+  if(host==='kamiapp.com'||host.slice(-12)==='.kamiapp.com'){
+    return /pen-pal/.test(path)?'Open Global Pen Pal guide':'Open Kami guide';
+  }
+  var map=[
+    ['digitaltechnologieshub.edu.au','Open DT Hub lesson'],
+    ['minecraft.net','Open Minecraft lesson'],
+    ['microbit.org','Open micro:bit lesson'],
+    ['scratchjr.org','Open ScratchJr activity'],
+    ['teach.legoeducation.com','Open LEGO Education lesson'],
+    ['education.lego.com','Open LEGO Education lesson'],
+    ['ozobot.com','Open Ozobot lesson'],
+    ['matatastudio.com','Open Tale-Bot Pro guide'],
+    ['matatalab.com','Open Tale-Bot Pro guide'],
+    ['sphero.com','Open Sphero activity'],
+    ['tinkercad.com','Open Tinkercad lesson'],
+    ['esafety.gov.au','Open eSafety resource'],
+    ['csermoocs.adelaide.edu.au','Open CSER lesson'],
+    ['aamt.edu.au','Open AAMT resource'],
+    ['phet.colorado.edu','Open PhET interactive'],
+    ['spaceplace.nasa.gov','Open NASA Space Place'],
+    ['climatekids.nasa.gov','Open NASA Climate Kids'],
+    ['homeandcity.nasa.gov','Open NASA Home & City'],
+    ['toytheater.com','Open Toy Theater activity'],
+    ['kids.nationalgeographic.com','Open Nat Geo Kids resource'],
+    ['nationalgeographic.org','Open Nat Geo resource'],
+    ['dataschools.education','Open Data Education resource'],
+    ['artsandculture.google.com','Open Google Arts & Culture'],
+    ['musiclab.chromeexperiments.com','Open Chrome Music Lab'],
+    ['quickdraw.withgoogle.com','Open Quick, Draw!'],
+    ['autodraw.com','Open AutoDraw'],
+    ['helloruby.com','Open Hello Ruby activity'],
+    ['museumsvictoria.com.au','Open Museums Victoria resource'],
+    ['rbg.vic.gov.au','Open Royal Botanic Gardens resource'],
+    ['australian.museum','Open Australian Museum resource'],
+    ['aiatsis.gov.au','Open AIATSIS resource'],
+    ['apple.com','Open Apple Education guide'],
+    ['clickview.com.au','Open ClickView resource'],
+    ['teachablemachine.withgoogle.com','Open Teachable Machine'],
+    ['inaturalist.org','Open iNaturalist guide'],
+    ['gapminder.org','Open Dollar Street'],
+    ['bookcreator.com','Open Book Creator guide'],
+    ['canva.com','Open Canva guide'],
+    ['adobe.com','Open Adobe Express guide'],
+    ['seesaw.me','Open Seesaw guide'],
+    ['seesaw.com','Open Seesaw guide'],
+    ['padlet.com','Open Padlet guide'],
+    ['bloxels.com','Open Bloxels guide'],
+    ['bloxelsbuilder.com','Open Bloxels guide'],
+    ['learninginhand.com','Open Learning in Hand'],
+    ['classtechtips.com','Open Class Tech Tips'],
+    ['ditchthattextbook.com','Open Ditch That Textbook'],
+    ['controlaltachieve.com','Open Control Alt Achieve'],
+    ['spencerauthor.com','Open John Spencer resource'],
+    ['edutopia.org','Open Edutopia article'],
+    ['cultofpedagogy.com','Open Cult of Pedagogy'],
+    ['teachermagazine.com','Open Teacher Magazine'],
+    ['scitech.org.au','Open Scitech resource']
+  ];
+  for(var i=0;i<map.length;i++){
+    var d=map[i][0];
+    if(host===d||host.slice(-(d.length+1))==='.'+d)return map[i][1];
+  }
+  return 'Open lesson page';
+}
+function cardLinksHtml_(item){
+  if(!item)return {lessonUrl:'',lessonLabel:'',lessonHtml:'',resHtml:'',cpResources:[]};
+  var url=safeHttpUrl_((item.url&&String(item.url).trim())||(function(){var m=(item.d||'').match(/https?:\/\/[^\s)]+/);return m?m[0]:'';})());
+  var label=lessonLinkLabel_(url);
+  var lessonHtml=url?'<a class="sg-lesson-btn" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer"><span class="sg-lesson-ico">&#128279;</span><span class="sg-lesson-main">'+escapeHtml(label)+'</span><span class="sg-lesson-arrow">&rarr;</span></a>':'';
+  var docs=(typeof window!=='undefined'&&window.DOCS)?window.DOCS:(typeof DOCS!=='undefined'?DOCS:null);
+  var doc=(item.docKey&&docs&&docs[item.docKey])?docs[item.docKey]:null;
+  var resHtml='';
+  var cpResources=[];
+  if(url)cpResources.push({label:label,url:url});
+  if(doc&&doc.url)cpResources.push({label:doc.n,url:doc.url});
+  if(item.ref||doc){
+    var rl='<div class="sg-refs"><div class="sg-label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h8M4 8h8M4 12h5"/><rect x="2" y="2" width="12" height="12" rx="2"/></svg> Resources</div>';
+    var rn=0;
+    if(doc&&doc.url){
+      rn++;
+      rl+='<a class="sg-ref-link sg-ref-doc" href="'+escapeHtml(doc.url)+'" download="'+escapeHtml(doc.n)+'" target="_blank">&#11015;&#65039; '+escapeHtml(doc.n)+'</a>';
+    }
+    if(Array.isArray(item.ref)){
+      item.ref.forEach(function(r){
+        var ru=safeHttpUrl_(r&&r.url);
+        if(!ru)return;
+        rn++;
+        rl+='<a class="sg-ref-link" href="'+escapeHtml(ru)+'" target="_blank" rel="noopener noreferrer">&#128279; '+escapeHtml(r.label)+'</a>';
+        cpResources.push({label:r.label,url:ru});
+      });
+    }
+    if(rn)resHtml=rl+'</div>';
+  }
+  return {lessonUrl:url,lessonLabel:label,lessonHtml:lessonHtml,resHtml:resHtml,cpResources:cpResources};
+}
 // Items whose tag opens the planner pop-up live here; the tag carries only the index.
 function plannerFitReg_(item){
   if(!item||!item.quote)return -1;
@@ -749,10 +872,12 @@ const TU={
 "Seesaw":"https://web.seesaw.me",
 "Scratch":"https://scratch.mit.edu",
 "Scratch Jr":"https://www.scratchjr.org",
+"ScratchJr":"https://www.scratchjr.org",
 "Padlet":"https://padlet.com",
 "Google Earth":"https://earth.google.com",
 "GarageBand":"https://www.apple.com/au/garageband/",
 "iMovie":"https://www.apple.com/au/imovie/",
+"IMovie":"https://www.apple.com/au/imovie/",
 "iMovie/Green Screen":"https://www.apple.com/au/imovie/",
 "Green Screen + iMovie":"https://www.apple.com/au/imovie/",
 "Tinkercad":"https://www.tinkercad.com",
@@ -760,6 +885,7 @@ const TU={
 "Mentimeter":"https://www.mentimeter.com",
 "Microsoft Excel":"https://www.microsoft.com/en-au/microsoft-365/excel",
 "Microsoft Forms":"https://forms.office.com",
+"Adobe Express":"https://www.adobe.com/au/express/",
 "Adobe Express (Video)":"https://www.adobe.com/au/express/",
 "Adobe Express (Podcast)":"https://podcast.adobe.com",
 "Adobe Express (Website)":"https://www.adobe.com/au/express/",
@@ -767,7 +893,17 @@ const TU={
 "Adobe Express Video Creator":"https://www.adobe.com/au/express/",
 "Adobe Express Website":"https://www.adobe.com/au/express/",
 "Micro:bit":"https://makecode.microbit.org",
+"Minecraft Education":"https://education.minecraft.net/en-us/resources/explore-lessons",
+"Clickview":"https://www.clickview.com.au/",
+"Teachable Machine":"https://teachablemachine.withgoogle.com/",
 "Sphero":"https://sphero.com/pages/apps",
+"Sphero BOLT":"https://sphero.com/pages/apps",
+"Sphero Indi":"https://sphero.com/products/indi-learning-robot",
+"Tale-Bot Pro":"https://www.matatastudio.com/",
+"LEGO Education Computer Science & AI":"https://teach.legoeducation.com/",
+"Ozobot Ari":"https://classroom.ozobot.com/",
+"Bloxels":"https://bloxels.com/education",
+"Insta360 Luna Ultra 8K Gimbal Camera":"https://www.insta360.com/",
 "Lego Spike":"https://education.lego.com/en-au/products/lego-education-spike-essential-set/45345/",
 "CoDrone EDU":"https://www.robolink.com/codrone-edu",
 "Delightex (CoSpaces)":"https://www.cospaces.io",
@@ -1918,7 +2054,7 @@ function gA(t,d){
     if(/mapmaker|map maker/.test(s))return"Students toggle live map layers, measure distances and plot spatial evidence to spot geographic patterns a flat paper map hides. Environmental scientists, emergency planners and journalists use GIS mapping layers the same way.";
     if(/google maps/.test(s))return"Students jump down to Street View to examine real places at ground level and compare environments around the world. Geographers, travellers and urban researchers use street-level imagery to gather real-world evidence remotely.";
     if(/puppet pals/.test(s))return"Students move characters and record dialogue at the same time, letting young learners act out stories and rehearse spoken language before writing. Storyboard artists and animators use live rehearsal tools to test scenes and dialogue.";
-    if(/wise discussion chatbot|chatbot/.test(s))return"Students practise questioning, explaining and testing their ideas in a structured back-and-forth with a teacher-guided AI inside Schoolbox. It teaches students how to prompt thoughtfully and check AI answers critically, a key real-world skill.";
+    if(/wise discussion chatbot|chatbot/.test(s))return"Students practise questioning, explaining and testing their ideas in a structured back-and-forth with a teacher-guided AI inside Wise. It teaches students how to prompt thoughtfully and check AI answers critically, a key real-world skill.";
     if(/microsoft excel|\bexcel\b/.test(s))return"Students organise real numbers, test formulas and turn raw data into clear charts in seconds, freeing up time to spot trends and ask why. Scientists, economists and sports analysts rely on spreadsheets every day to turn data into decisions.";
     if(/chatterpix/.test(s))return"Students photograph an object or drawing and give it a spoken voice, helping early learners explain what they know aloud without writing getting in the way. It builds early oral storytelling and presentation skills used across digital media.";
     if(/seesaw/.test(s))return"Students capture photos, voice reflections and work-in-progress over time so they can actually hear and see how their thinking grew. Digital portfolios let learners share authentic evidence with families and reflect like real designers and scientists.";
@@ -2217,10 +2353,9 @@ if(u.lo && String(u.lo).trim()){
 h+='</div><button type="button" class="c5-dark-btn" style="align-self:flex-start" onclick="openTechPicker(\''+_uoiCaEnc+'\',\''+_uoiYlEnc+'\',\''+_uoiThEnc+'\',\''+encAttr_(u.ci||'')+'\',\''+encAttr_(u.lo||'')+'\')">'+nico('wrench',13)+' Customise with another approved tool '+nico('chevronRight',13)+'</button></div>';
 h+='</section>';
 
-var curList=u.s||[];
-var _mainN=(u._pilot&&u._pilot.n)||5;
-var mainSugs=curList.slice(0,_mainN);
-var stemSug=curList.length>_mainN?curList[_mainN]:null;
+var _sugs=splitUnitSugs_(u);
+var mainSugs=_sugs.mainSugs;
+var stemSug=_sugs.stemSug;
 window._copilotData=[];
 window._plannerFits=[];
 if(!window._fbData)window._fbData=[];
@@ -2248,16 +2383,12 @@ mainSugs.forEach((s,si)=>{
   var seqIdx=seqCount++;mainCount++;
   railHtml+='<li><button type="button" class="c5-seq-item'+(seqIdx===0?' active':'')+'" data-seq-jump="'+seqIdx+'" aria-current="'+(seqIdx===0?'step':'false')+'" style="--st:'+tcl+'"><span class="c5-seq-dot" aria-hidden="true"></span><span class="c5-seq-txt"><span class="c5-seq-stage">Idea #'+(si+1)+'</span><span class="c5-seq-tool">'+sTEsc+'</span></span></button></li>';
 
-  var _lessonUrl=safeHttpUrl_((s.url&&String(s.url).trim())||(function(){var m=(s.d||'').match(/https?:\/\/[^\s)]+/);return m?m[0]:'';})());
-  var _lessonLabel=/minecraft\.net/i.test(_lessonUrl)?'Open Minecraft lesson':/microbit\.org/i.test(_lessonUrl)?'Open micro:bit lesson':_lessonUrl?'Open lesson page':'';
-  var _lessonHtml=_lessonUrl?'<a class="sg-lesson-btn" href="'+escapeHtml(_lessonUrl)+'" target="_blank" rel="noopener noreferrer"><span class="sg-lesson-ico">&#128279;</span><span class="sg-lesson-main">'+_lessonLabel+'</span><span class="sg-lesson-arrow">&rarr;</span></a>':'';
-  var _resHtml='';
-  if(s.ref||s.docKey){var _rl='<div class="sg-refs"><div class="sg-label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h8M4 8h8M4 12h5"/><rect x="2" y="2" width="12" height="12" rx="2"/></svg> Resources</div>';var _rn=0;if(s.docKey&&window.DOCS&&DOCS[s.docKey]){var _doc=DOCS[s.docKey];_rn++;_rl+='<a class="sg-ref-link sg-ref-doc" href="'+escapeHtml(_doc.url)+'" download="'+escapeHtml(_doc.n)+'" target="_blank">&#11015;&#65039; '+escapeHtml(_doc.n)+'</a>';}if(Array.isArray(s.ref)){s.ref.forEach(function(r){var _ru=safeHttpUrl_(r&&r.url);if(!_ru)return;_rn++;_rl+='<a class="sg-ref-link" href="'+escapeHtml(_ru)+'" target="_blank" rel="noopener">&#128279; '+escapeHtml(r.label)+'</a>';});}if(_rn)_resHtml=_rl+'</div>';}
-  var _cpResources=[];if(_lessonUrl){_cpResources.push({label:_lessonLabel,url:_lessonUrl});}if(s.docKey&&window.DOCS&&DOCS[s.docKey]){_cpResources.push({label:DOCS[s.docKey].n,url:DOCS[s.docKey].url});}if(Array.isArray(s.ref)){s.ref.forEach(function(r){var _ru=safeHttpUrl_(r&&r.url);if(_ru)_cpResources.push({label:r.label,url:_ru});});}
+  var _links=cardLinksHtml_(s);
+  var _lessonHtml=_links.lessonHtml,_resHtml=_links.resHtml,_cpResources=_links.cpResources;
   var _cpi=window._copilotData.length;window._copilotData.push({campus:CN[ca],year:yl,theme:u.th,centralIdea:u.ci,linesOfInquiry:lois.join('; '),tool:s.t,description:s.d,phase:'Idea #'+(si+1),resources:_cpResources});
   var _why=pilotWhyParts_(s,'why-s-'+si);
   if(!_why.btn&&va)_why=pilotWhyParts_({t:s.t,why:va},'why-s-'+si);
-  var _diff=(u._pilot&&s.diff)?pilotDiffParts_(s,'diff-s-'+si):{btn:'',panel:''};
+  var _diff=pilotDiffParts_(s,'diff-s-'+si);
 
   var _fbi=window._fbData.length;window._fbData.push({campus:CN[ca],year:yl,theme:u.th,tool:s.t,phase:phaseLabel+' #'+(si+1)});
   var _usi=window._usedData.length;window._usedData.push({campus:CN[ca],year:yl,theme:u.th,tool:s.t,phase:phaseLabel});
@@ -2299,11 +2430,12 @@ if(hasStem){
   var _stemUsiKey=_usedKey(window._usedData[_stemUsi]),_stemUsiDone=_isUsedLocally(_stemUsiKey);
   var _stemIniKey=_intentKey(window._intentData[_stemIni]),_stemIniDone=_isIntentLocally(_stemIniKey);
   var stemVa=gA(stemTool,stemDesc);
-  var _stemCpi=window._copilotData.length;window._copilotData.push({campus:CN[ca],year:yl,theme:u.th,centralIdea:u.ci,linesOfInquiry:lois.join('; '),tool:stemTool,description:stemDesc,phase:'STEM Design Cycle',resources:[]});
+  var _stemLinks=cardLinksHtml_(stemSug);
+  var _stemCpi=window._copilotData.length;window._copilotData.push({campus:CN[ca],year:yl,theme:u.th,centralIdea:u.ci,linesOfInquiry:lois.join('; '),tool:stemTool,description:stemDesc,phase:'STEM Design Cycle',resources:_stemLinks.cpResources});
   var _stemWhy=pilotWhyParts_(stemSug,'why-stem');
   if(!_stemWhy.btn&&stemVa)_stemWhy=pilotWhyParts_({t:stemTool,why:stemVa},'why-stem');
-  var _stemDiff=(u._pilot&&u._pilot.stem&&stemSug.diff)?pilotDiffParts_(stemSug,'diff-stem'):{btn:'',panel:''};
-  window._stemData={tool:stemTool,toolLabel:stemToolLabel,desc:stemDesc,va:stemVa,fbi:_stemFbi,usi:_stemUsi,valueLabel:I.s,cpi:_stemCpi,fits:stemFits,why:_stemWhy,diff:_stemDiff};
+  var _stemDiff=pilotDiffParts_(stemSug,'diff-stem');
+  window._stemData={tool:stemTool,toolLabel:stemToolLabel,desc:stemDesc,va:stemVa,fbi:_stemFbi,usi:_stemUsi,valueLabel:I.s,cpi:_stemCpi,fits:stemFits,why:_stemWhy,diff:_stemDiff,lessonHtml:_stemLinks.lessonHtml,resHtml:_stemLinks.resHtml};
 
   var stemSeqIdx=seqCount++;
   stemRailHtml='<div class="c5-rail-stem"><div class="c5-rail-stem-head">Bonus STEM challenge</div><button type="button" class="c5-seq-item is-stem" data-seq-jump="'+stemSeqIdx+'" aria-current="false" style="--st:#F5A623"><span class="c5-seq-dot" aria-hidden="true"></span><span class="c5-seq-txt"><span class="c5-seq-stage">STEM Challenge</span><span class="c5-seq-tool">'+stemToolEsc+'</span></span></button></div>';
@@ -2312,6 +2444,7 @@ if(hasStem){
     +stemFits
     +'<h3 class="c5-card-tool">'+stemToolLabel+'</h3>'
     +'<div class="c5-card-desc">'+linkifyDesc(stemDesc)+'</div>'
+    +_stemLinks.lessonHtml+_stemLinks.resHtml
     +'<div class="c5-meta-toggles">'+_stemWhy.btn+_stemDiff.btn+'</div>'+_stemWhy.panel+_stemDiff.panel
     +'<div class="c5-card-foot">'
       +'<button type="button" class="c5-btn-amber" onclick="openCopilotHelper('+_stemCpi+',this)">'+nico('chat',14)+' How do I teach this?</button>'
@@ -3000,7 +3133,7 @@ function openStem(){
   var old=document.getElementById('stemOverlay');if(old)old.remove();
   var _stemKey=_usedKey(window._usedData&&window._usedData[d.usi]);
   var _stemDone=_isUsedLocally(_stemKey);
-  var html='<div class="stem-modal" role="dialog" aria-modal="true" aria-labelledby="stemModalTitle"><button type="button" class="stem-modal-close" onclick="closeStem()" aria-label="Close STEM activity">✕</button><div class="stem-modal-header"><div class="stem-modal-icon" aria-hidden="true">🔬</div><div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac);margin-bottom:4px">STEM Design Cycle</div><div id="stemModalTitle" style="font-size:18px;font-weight:700;color:#FFF;line-height:1.3">'+d.toolLabel+'</div></div></div><div class="stem-modal-body"><div class="stem-label" style="margin-bottom:12px">🔄 Empathise → Define → Ideate → Prototype → Test</div>'+(d.fits||'')+'<div class="sg-desc" style="font-size:14px;line-height:1.55">'+linkifyDesc(d.desc)+'</div><div class="sg-copilot"><div class="sg-copilot-row"><button class="sg-copilot-btn" onclick="openCopilotHelper('+d.cpi+',this)"><span class="sg-copilot-ico">🤖</span><span class="sg-copilot-main">How do I teach this?</span></button>'+(d.why?d.why.btn:'')+(d.diff?d.diff.btn:'')+'</div>'+(d.why?d.why.panel:'')+(d.diff?d.diff.panel:'')+'</div><div class="sg-fb" style="margin-top:14px;padding-top:14px;border-top:1px solid #333"><button class="sg-used'+(_stemDone?' done':'')+'" data-ukey="'+encodeURIComponent(_stemKey)+'" onclick="markUsed('+d.usi+',this)">'+(_stemDone?'✅ Used — click to undo':'✓ I Used This')+'</button><div class="sg-react"><button onclick="openFB('+d.fbi+')" class="sg-fb-btn">💬 Feedback</button></div></div></div></div>';
+  var html='<div class="stem-modal" role="dialog" aria-modal="true" aria-labelledby="stemModalTitle"><button type="button" class="stem-modal-close" onclick="closeStem()" aria-label="Close STEM activity">✕</button><div class="stem-modal-header"><div class="stem-modal-icon" aria-hidden="true">🔬</div><div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac);margin-bottom:4px">STEM Design Cycle</div><div id="stemModalTitle" style="font-size:18px;font-weight:700;color:#FFF;line-height:1.3">'+d.toolLabel+'</div></div></div><div class="stem-modal-body"><div class="stem-label" style="margin-bottom:12px">🔄 Empathise → Define → Ideate → Prototype → Test</div>'+(d.fits||'')+'<div class="sg-desc" style="font-size:14px;line-height:1.55">'+linkifyDesc(d.desc)+'</div>'+(d.lessonHtml||'')+(d.resHtml||'')+'<div class="sg-copilot"><div class="sg-copilot-row"><button class="sg-copilot-btn" onclick="openCopilotHelper('+d.cpi+',this)"><span class="sg-copilot-ico">🤖</span><span class="sg-copilot-main">How do I teach this?</span></button>'+(d.why?d.why.btn:'')+(d.diff?d.diff.btn:'')+'</div>'+(d.why?d.why.panel:'')+(d.diff?d.diff.panel:'')+'</div><div class="sg-fb" style="margin-top:14px;padding-top:14px;border-top:1px solid #333"><button class="sg-used'+(_stemDone?' done':'')+'" data-ukey="'+encodeURIComponent(_stemKey)+'" onclick="markUsed('+d.usi+',this)">'+(_stemDone?'✅ Used — click to undo':'✓ I Used This')+'</button><div class="sg-react"><button onclick="openFB('+d.fbi+')" class="sg-fb-btn">💬 Feedback</button></div></div></div></div>';
   var overlay=document.createElement('div');
   overlay.id='stemOverlay';
   overlay.className='stem-overlay';

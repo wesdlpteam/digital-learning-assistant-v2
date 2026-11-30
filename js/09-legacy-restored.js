@@ -1429,6 +1429,7 @@ function libImportAll(event){
 // ========== LIBRARIES PANEL RENDERER ==========
 
 function renderLibraries(){
+  if(typeof renderWebsiteQueue === 'function') renderWebsiteQueue();
   const container = document.getElementById('lib-sections');
   if(!container) return;
 

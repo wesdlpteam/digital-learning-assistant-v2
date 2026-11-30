@@ -1177,7 +1177,7 @@ function renderEntry(idx){
   if(!(typeof renderRegenAllPreview_==='function' && renderRegenAllPreview_(idx))){
     document.getElementById('regen-all-result').innerHTML='';
     document.getElementById('btn-regen-all').disabled=false;
-    document.getElementById('btn-regen-all').textContent=`Generate 6 new suggestions for ${e.yl}`;
+    document.getElementById('btn-regen-all').textContent=`Generate 2027 suggestions for ${e.yl}`;
   }
   const artBtn=document.getElementById('btn-redraw-unit-art');
   const artSt=document.getElementById('unit-art-regen-status');
@@ -1220,10 +1220,22 @@ function buildSugRow(sug, entryIdx, sugIdx){
   const uid = `s${entryIdx}_${sugIdx}`;
   const tool = sugTool(sug);
   const desc = sugDesc(sug);
-  const url = sug.url || null;
-  const isStem = sugIdx === 5;
+  const rawUrl = (sug && (sug.url || sug.lessonUrl)) || '';
+  const url = /^https?:\/\//i.test(String(rawUrl).trim()) ? String(rawUrl).trim() : null;
+  const entrySugs = (typeof DATA !== 'undefined' && DATA[entryIdx] && Array.isArray(DATA[entryIdx].s)) ? DATA[entryIdx].s : [];
+  const hasExplicitStem = entrySugs.some(x => x && x.stem === true);
+  const isStem = !!(sug && sug.stem === true) || (!hasExplicitStem && entrySugs.length === 6 && sugIdx === 5);
+  const linkLabel = (sug && sug.ref) ? String(sug.ref) : 'View lesson';
   const linkHtml = url
-    ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--lime);text-decoration:none;font-weight:700;margin-top:6px;padding:3px 8px;border:1px solid var(--lime);border-radius:6px">↗ View lesson</a>`
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--lime);text-decoration:none;font-weight:700;margin-top:8px;padding:3px 9px;border:1px solid var(--lime);border-radius:6px">↗ ${esc(linkLabel)}</a>`
+    : '';
+  const whyHtml = (sug && typeof sug.why === 'string' && sug.why.trim())
+    ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-size:12px;color:var(--dim);line-height:1.45"><strong style="color:var(--text)">Why this earns screen time:</strong> ${esc(sug.why.trim())}</div>`
+    : '';
+  const diffSupport = (sug && sug.diff && typeof sug.diff.support === 'string') ? sug.diff.support.trim() : '';
+  const diffStretch = (sug && sug.diff && typeof sug.diff.stretch === 'string') ? sug.diff.stretch.trim() : '';
+  const diffHtml = (diffSupport || diffStretch)
+    ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.22);font-size:12px;color:var(--dim);line-height:1.45;display:grid;gap:4px">${diffSupport ? `<div><strong style="color:#7dd3fc">Support:</strong> ${esc(diffSupport)}</div>` : ''}${diffStretch ? `<div><strong style="color:#bef264">Stretch:</strong> ${esc(diffStretch)}</div>` : ''}</div>`
     : '';
   const stemBadge = isStem
     ? `<span style="font-size:9px;font-weight:800;padding:3px 10px;border-radius:99px;background:#4361ee;color:#fff;letter-spacing:.8px;text-transform:uppercase;flex-shrink:0">🔬 STEM Design Cycle</span>`
@@ -1247,6 +1259,8 @@ function buildSugRow(sug, entryIdx, sugIdx){
       ${stemCycleLabel}
       <div class="sug-desc">${linkify(desc)}</div>
       ${linkHtml}
+      ${whyHtml}
+      ${diffHtml}
     </div>
   </div>`;
 }
@@ -1893,7 +1907,8 @@ function confirmSugFeedback(entryIdx, sugIdx, uid, choiceIdx){
     return;
   }
   const sugs = [...getSugs(DATA[entryIdx])];
-  sugs[sugIdx] = {t: newSug.t, d: newSug.d};
+  const prevSlot = sugs[sugIdx] && typeof sugs[sugIdx] === 'object' ? sugs[sugIdx] : {};
+  sugs[sugIdx] = cleanSuggestionObject_(Object.assign(prevSlot.stem ? { stem: true } : {}, newSug, { t: newSug.t, d: newSug.d }));
   recordChange(entryIdx, getSugs(DATA[entryIdx]), sugs);
   DATA[entryIdx].s = sugs;
   DATA[entryIdx].audited = true;
@@ -1921,7 +1936,7 @@ async function regenAll(){
   const res=document.getElementById('regen-all-result');
   btn.disabled=true; btn.textContent='Generating…';
   startProgress();
-  res.innerHTML='<div style="font-size:12px;color:#fbbf24">Generating 6 inspiring suggestions (whitelist + library lessons + auto-substitute)…</div>';
+  res.innerHTML='<div style="font-size:12px;color:#fbbf24">Generating 2027 inspiring suggestions (whitelist + library lessons + auto-substitute)…</div>';
   // 2026-05-28: Rewired to server-side regenerateOneInspiring. Same whitelist
   // + age + sibling-dup + auto-substitute + library-lesson pipeline as
   // Inspire All. Replaces the old client-side 3-attempt SUGGESTION_STYLE loop.
@@ -1974,14 +1989,14 @@ async function regenAll(){
       const friendly = {
         'unit-not-found': 'The server could not match this unit (it may have been moved or renamed since the page loaded). Go Back, reopen the unit from Browse, and try again.',
         'missing-ci-or-lo': 'This unit is missing its Central Idea or Lines of Inquiry, which the generator needs to work. Add those in Edit Unit Details, then try Generate again.',
-        'regen-failed': 'The AI could not produce 6 valid suggestions after several attempts' + (result.reason ? ' (' + result.reason + ')' : '') + '. Please try Generate once more.',
+        'regen-failed': 'The AI could not produce valid suggestions after several attempts' + (result.reason ? ' (' + result.reason + ')' : '') + '. Please try Generate once more.',
         'exception': 'The server hit an error' + (result.message ? ': ' + result.message : '') + '. Please try again - if it keeps happening, note the time.'
       };
       return fail(friendly[result.error] || ('Generation failed: ' + (result.reason || result.error)));
     }
     const sugs = result.sugs;
-    if(!Array.isArray(sugs) || sugs.length !== 6){
-      return fail('The server did not return a full set of 6 suggestions' + (Array.isArray(sugs) ? ' (it sent ' + sugs.length + ')' : '') + '. Please try Generate again.');
+    if(!Array.isArray(sugs) || sugs.length < 4 || sugs.length > 6){
+      return fail('The server did not return a complete set of 4-6 suggestions' + (Array.isArray(sugs) ? ' (it sent ' + sugs.length + ')' : '') + '. Please try Generate again.');
     }
     const autoSwappedNote = result.autoSwapped
       ? `<div style="font-size:11px;color:#fbbf24;margin-bottom:8px">\u26a0 One or more tools were auto-substituted \u2014 review carefully.</div>`
@@ -2016,10 +2031,10 @@ function regenAllFail_(res, btn, msg){
   const text = (msg && String(msg).trim()) || 'Generation did not complete, and no reason was given. Please try Generate again.';
   if(res) res.innerHTML = `<div style="font-size:12px;color:#f87171;line-height:1.4">${esc(text)}</div>`;
   try{ stopProgress(); }catch(e){}
-  if(btn){ btn.disabled=false; btn.textContent='Generate 6 new suggestions'; }
+  if(btn){ btn.disabled=false; btn.textContent='Generate 2027 suggestions'; }
 }
 
-// 2026-06-15: Re-renders the pending "Generate 6 new suggestions" preview for a
+// 2026-06-15: Re-renders the pending "Generate new suggestions" preview for a
 // unit from the stashed window state. Called right after generation AND again by
 // renderEntry(), so a background re-render can no longer make the preview vanish.
 // Returns true if a pending preview was shown, false if there was nothing pending.
@@ -2027,7 +2042,7 @@ function renderRegenAllPreview_(idx){
   const sugs=window['regenall_'+idx];
   const res=document.getElementById('regen-all-result');
   const btn=document.getElementById('btn-regen-all');
-  if(!res || !Array.isArray(sugs) || sugs.length!==6) return false;
+  if(!res || !Array.isArray(sugs) || sugs.length < 4 || sugs.length > 6) return false;
   const pendingId='regenall_'+idx;
   const autoSwappedNote = window['regenallSwap_'+idx]
     ? `<div style="font-size:11px;color:#fbbf24;margin-bottom:8px">⚠ One or more tools were auto-substituted — review carefully.</div>`
@@ -2055,7 +2070,7 @@ function discardRegenAll(idx){
   if(btn){
     btn.disabled=false;
     const yl=DATA[idx]&&DATA[idx].yl;
-    btn.textContent=yl?`Generate 6 new suggestions for ${yl}`:'Generate 6 new suggestions';
+    btn.textContent=yl?`Generate 2027 suggestions for ${yl}`:'Generate 2027 suggestions';
   }
 }
 
@@ -2096,7 +2111,18 @@ function normSug(s){
   const d=sugDesc(s).trim();
   if(!t) return null;
   const out = {t, d};
+  if(s.stem === true) out.stem = true;
+  if(typeof s.why === 'string' && s.why.trim()) out.why = s.why.trim();
+  if(s.diff && typeof s.diff === 'object'){
+    const diff = {};
+    if(typeof s.diff.support === 'string' && s.diff.support.trim()) diff.support = s.diff.support.trim();
+    if(typeof s.diff.stretch === 'string' && s.diff.stretch.trim()) diff.stretch = s.diff.stretch.trim();
+    if(diff.support || diff.stretch) out.diff = diff;
+  }
   if(s.url) out.url = s.url;
+  if(s.lessonUrl) out.lessonUrl = s.lessonUrl;
+  if(Array.isArray(s.urls) && s.urls.length) out.urls = s.urls.slice();
+  if(typeof s.ref === 'string' && s.ref.trim()) out.ref = s.ref.trim();
   return out;
 }
 

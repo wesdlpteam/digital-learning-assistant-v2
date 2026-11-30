@@ -153,7 +153,14 @@ ENCODING: Use standard straight apostrophes (') only. Do NOT use curly/smart quo
 NO VAGUE VIDEO OR BOOK CARDS (HARD RULE):
 - Never write vague "selected clips", "teacher-selected video", "curated clips" or "teacher-selected audiobook" cards for Clickview or Epic.
 - Only pick Clickview when a verified video title from the ClickView Video Library (or a specific video title named in the unit planner) genuinely fits the unit. Name the exact video title in quotes inside the description (and include its URL if one is listed). Never invent a ClickView title.
-- Never pick Epic unless the unit planner itself names a specific book or series title.`;
+- Never pick Epic unless the unit planner itself names a specific book or series title.
+
+2027 STRUCTURE, WISE, LINKS & SCREEN-TIME WORTHINESS:
+- STRUCTURE: Use 3-4 digital suggestions + 1 dedicated STEM Design Cycle suggestion marked as the dedicated STEM card (typically 4+1, or 3+1 for Kinder where fewer screens fit best). Never invent a 6th slot just to pad.
+- NAMING: Wesley's learning portal is Wise (never call it Schoolbox). Early-years floor robot is Tale-Bot Pro (adapt any Bee-Bot floor-grid lesson onto Tale-Bot Pro for Kinder-Year 1).
+- LOGIN TRUTH: Adobe Express works for Years 3-6 using school teacher/student logins (never suggest it for Kinder-Year 2).
+- LINKS & MEDIA: Only include specific deep page links (never generic homepages or category indexes), always explain concrete content, and whenever a ClickView, Epic, or BTN Classroom story is referenced, name its exact quoted video/episode title in the description (never "a recent BTN story").
+- SCREEN-TIME RATIONALE & DIFFERENTIATION: Give every card "why" (1-2 plain sentences on why screen time earns its place over paper) and "diff" ({ "support": "...", "stretch": "..." }), written in natural teacher-to-teacher prose with zero em/en dashes and straight quotes.`;
 
 // How ideas may name more than one app (Nathan, 2026-11-18). KEEP WORD-FOR-WORD IN SYNC
 // with MULTI_APP_RULES in gas_backend/ToolCards.js (tests/tool-cards-prompt-sync compares them).
@@ -250,6 +257,11 @@ const TOOL_AFFORDANCE_NOTES = {
     good: 'original digital paintings or illustrations',
     avoid: 'for design layout that combines text and images use Canva, not a painting app.'
   },
+  bloxels: {
+    is: 'a no-code video game builder on iPads (300 Wesley accounts and 16 shared physical gameboards across campuses)',
+    good: 'designing pixel-art characters, game levels, hazards and rules on a physical pixel board or iPad grid, then play-testing each other\'s games',
+    avoid: 'best for storytelling, interactive simulation and iterative game design rather than simple quiz revision.'
+  },
   canva: {
     is: 'a graphic-design tool for posters, infographics, presentations and simple video',
     good: 'campaign posters, infographics, explainer carousels and exhibition panels, including the Remove Background feature'
@@ -311,10 +323,20 @@ const TOOL_AFFORDANCE_NOTES = {
     good: 'capturing a 360-degree view of a space or process, or making a virtual tour',
     avoid: 'for an ordinary photo or video a normal camera is better. Use it when the whole surroundings matter.'
   },
+  'insta360 luna ultra 8k gimbal camera': {
+    is: 'a stabilised 3-axis pocket gimbal camera (shared Creator Bundle across all three campuses) with wide and telephoto lenses, slow motion, and a detachable remote screen',
+    good: 'smooth walking documentaries, science-in-motion close-ups, slow-motion experiments and student-directed interviews',
+    avoid: 'only pick this shared campus kit when camera stabilisation, zoom or slow-motion clarity genuinely elevates the shoot over a regular iPad.'
+  },
   kahoot: {
     is: 'a game-based quiz tool',
     good: 'a student-made quiz to teach or revise content, or a quick formative check',
     avoid: 'it is short question-and-answer, not a tool for deep creation.'
+  },
+  'lego education computer science & ai': {
+    is: 'a hands-on LEGO robotics and AI kit for ages 8+ (Set 45521, 7 shared kits across all three campuses) combining bricks, a double motor, a colour sensor, connection cards, and guided lessons in the no-login Coding Canvas',
+    good: 'Year 3-6 students building physical mechanisms, coding motors and colour-sensor responses, or exploring sensor-driven AI classification with real Teacher Portal PIN lessons',
+    avoid: 'not for Kinder-Year 2 (ages 8+ only). Do not force-fit into units that lack a clear robotics, sensor, system or AI connection.'
   },
   'lego spike prime': {
     is: 'a build-and-code robotics kit with motors and sensors, programmed in the LEGO SPIKE app',
@@ -357,6 +379,11 @@ const TOOL_AFFORDANCE_NOTES = {
     is: 'an interactive mapping tool with data layers such as climate, population and terrain',
     good: 'exploring, layering and annotating real geographic data to draw conclusions',
     avoid: 'encourage manipulating the layers, not just viewing a static map.'
+  },
+  'ozobot ari': {
+    is: 'a pocket programmable robot (18-pack shared across all three campuses) with a round touchscreen, distance and motion sensors, and three coding levels (Color Codes, Blockly, Python)',
+    good: 'Prep-Year 2 mapping routes with Color Codes markers, or Year 3-6 coding interactive maths, science and maze investigations with sensors',
+    avoid: 'keep activities grounded in surface paths, light/touch feedback, or distance-sensor reactions rather than long off-screen construction.'
   },
   padlet: {
     is: 'a shared online wall for posting notes, images and links together',
@@ -427,6 +454,11 @@ const TOOL_AFFORDANCE_NOTES = {
     is: 'a magnification aid for looking closely at small objects or text',
     good: 'magnifying small specimens, details or text for close observation or accessibility',
     avoid: 'an observation and accessibility aid, not a creation tool.'
+  },
+  'tale-bot pro': {
+    is: 'a screen-free programmable floor robot for early years (12 shared robots across all three campuses) coded directly with colour-coded buttons on its back, adding voice recording, repeat loops and drawing slots',
+    good: 'Kinder-Year 2 students programming floor paths, story retells, counting grids and adapted Bee-Bot mats with spoken voice prompts',
+    avoid: 'for early years (Kinder-Year 2) only; use Sphero BOLT, Micro:bit or Ozobot Ari for older learners.'
   },
   'wise discussion chatbots': {
     is: 'a Schoolbox "AI-guided Student Discussions" activity, added to a class page, where students have a structured written conversation with an AI agent that the teacher sets up and stays in control of (rules, timing, helpfulness level and support)',
@@ -708,12 +740,13 @@ const DEFAULT_APPROVED_TOOLS = [
   // Specialist platform
   'Wise Discussion Chatbots',
   // Robotics / STEM hardware (Lego Spike Essential is BANNED — only Prime allowed)
-  'Bee-Bots', 'Sphero Indi', 'Sphero BOLT', 'Lego Spike Prime',
+  'Bee-Bots', 'Tale-Bot Pro', 'Sphero Indi', 'Sphero BOLT', 'Lego Spike Prime',
+  'LEGO Education Computer Science & AI', 'Ozobot Ari',
   'Micro:bit', 'CoDrone EDU', 'Makey Makey',
   // Maker / AV hardware (ClassVR, Green Screen Kits, Digital Cameras are BANNED)
-  '3D Printers', 'Merge Cubes', 'Podcast Equipment', 'iPads', 'Laptops',
+  '3D Printers', 'Merge Cubes', 'Podcast Equipment', 'Insta360 Luna Ultra 8K Gimbal Camera', 'iPads', 'Laptops',
   // Core creation
-  'Seesaw', 'Canva', 'Book Creator', 'Padlet',
+  'Seesaw', 'Canva', 'Book Creator', 'Padlet', 'Bloxels',
   // Video / audio / animation
   'GarageBand', 'ScratchJR', 'Stop Motion Studio', 'ChatterPix Kids', 'iMovie',
   'Puppet Pals', 'Adobe Express', 'Podcasting using Canva', 'Animating a Character with Adobe Express',
@@ -755,10 +788,11 @@ const DEFAULT_TOOL_AGE_RANGES = {
   'Microsoft Excel': {min:0,max:6}, 'Microsoft Forms': {min:0,max:6}, 'Microsoft Sway': {min:0,max:6},
   'Wise Discussion Chatbots': {min:3,max:6},
   // Kinder–Year 2 (play-based hardware/apps for the youngest learners)
-  'Bee-Bots': {min:-2,max:2}, 'ScratchJR': {min:-2,max:2}, 'ChatterPix Kids': {min:-2,max:2},
-  'Puppet Pals': {min:-2,max:2}, 'Sphero Indi': {min:-2,max:2},
+  'Bee-Bots': {min:-2,max:2}, 'Tale-Bot Pro': {min:-2,max:2}, 'ScratchJR': {min:-2,max:2}, 'ChatterPix Kids': {min:-2,max:2},
+  'Puppet Pals': {min:-2,max:2}, 'Sphero Indi': {min:-2,max:2}, 'Ozobot Ari': {min:0,max:6}, 'Bloxels': {min:0,max:6},
   // Year 3+
   'Sphero BOLT': {min:3,max:6}, 'Lego Spike Essential': {min:3,max:6}, 'Micro:bit': {min:3,max:6},
+  'LEGO Education Computer Science & AI': {min:3,max:6}, 'Insta360 Luna Ultra 8K Gimbal Camera': {min:3,max:6},
   'Scratch': {min:3,max:6}, 'Stop Motion Studio': {min:3,max:6}, 'Adobe Express': {min:3,max:6},
   'Canva': {min:3,max:6}, 'Padlet': {min:3,max:6},
   'Kahoot': {min:3,max:6}, 'Tinkercad': {min:3,max:6}, 'Explain Everything': {min:3,max:6},
@@ -1803,4 +1837,248 @@ The verified Minecraft Education lessons below are a STARTING POINT, not a hard 
 ${lines}`;
   }
   return `${meta.name.toUpperCase()} — VERIFIED LESSON LIBRARY (${lessons.length} lessons):\nUse ONLY these verified lessons. Do NOT invent lesson titles. Respect lesson age ranges. Include the lesson URL in the description.\n${lines}`;
+}
+
+// ============================================================================
+// 2026-11-30: New Websites Review Queue UI (rendered in #website-queue-section)
+// ============================================================================
+function safeQueueUrl_(rawUrl){
+  const s = String(rawUrl || '').trim();
+  if(!s) return '';
+  try{
+    const parsed = new URL(s);
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+  }catch(e){
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
+}
+
+let WEBSITE_QUEUE = {
+  items: [],
+  filter: 'pending',
+  loading: false,
+  error: '',
+  loadedOnce: false,
+  showAddForm: false
+};
+
+function renderWebsiteQueueHtml_(items, filter){
+  const list = Array.isArray(items) ? items : [];
+  const activeFilter = filter || 'pending';
+  const counts = {
+    pending: list.filter(it => it && it.status === 'pending').length,
+    approved: list.filter(it => it && it.status === 'approved').length,
+    rejected: list.filter(it => it && it.status === 'rejected').length,
+    all: list.length
+  };
+  const visible = activeFilter === 'all'
+    ? list
+    : list.filter(it => it && it.status === activeFilter);
+
+  const filterBtn = (key, label) => {
+    const active = activeFilter === key;
+    return `<button onclick="setWebsiteQueueFilter('${key}')" style="padding:5px 11px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid ${active ? 'var(--mint)' : 'var(--border)'};background:${active ? 'rgba(110,231,183,.14)' : 'transparent'};color:${active ? 'var(--mint)' : 'var(--dim)'}">${esc(label)} (${counts[key] || 0})</button>`;
+  };
+
+  const rowsHtml = !visible.length
+    ? `<div style="padding:14px;border:1px dashed var(--border);border-radius:10px;color:var(--dim);font-size:12px">${WEBSITE_QUEUE.loading ? 'Loading review queue…' : `No ${activeFilter === 'all' ? '' : activeFilter + ' '}website candidates in this view.`}</div>`
+    : visible.map(item => {
+        const href = safeQueueUrl_(item.url);
+        const statusColor = item.status === 'approved' ? '#34d399' : item.status === 'rejected' ? '#f87171' : '#fbbf24';
+        const loginBadge = item.noStudentLogin === false
+          ? '<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(248,113,113,.14);color:#fca5a5;border:1px solid rgba(248,113,113,.3)">Check login</span>'
+          : '<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)">No login needed</span>';
+        const statusBadge = `<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:2px 8px;border-radius:99px;border:1px solid ${statusColor};color:${statusColor}">${esc(item.status || 'pending')}</span>`;
+        const linkHtml = href
+          ? `<a href="${esc(href)}" target="_blank" rel="noopener" style="font-size:11px;color:var(--mint);text-decoration:none;word-break:break-all">${esc(href)} ↗</a>`
+          : `<span style="font-size:11px;color:#f87171">Invalid or unsafe URL omitted</span>`;
+        const unitMeta = item.suggestedForUnit
+          ? `<div style="font-size:11px;color:var(--dim);margin-top:4px">Suggested for: <strong style="color:var(--text)">${esc(item.suggestedForUnit)}</strong></div>`
+          : '';
+        const rejectNote = item.status === 'rejected' && item.rejectionReason
+          ? `<div style="font-size:11px;color:#fca5a5;margin-top:4px">Reason: ${esc(item.rejectionReason)}</div>`
+          : '';
+        const actions = item.status === 'pending'
+          ? `<div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+              <button class="btn-sm" style="border-color:#34d399;color:#34d399;font-weight:700" onclick="decideWebsiteQueueItem('${esc(item.id)}','approved')">Approve</button>
+              <button class="btn-sm" style="border-color:#f87171;color:#f87171;font-weight:700" onclick="decideWebsiteQueueItem('${esc(item.id)}','rejected')">Reject</button>
+            </div>`
+          : `<div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
+              <button class="btn-sm" onclick="decideWebsiteQueueItem('${esc(item.id)}','pending')" title="Move back to pending review">Reopen</button>
+            </div>`;
+        return `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+          <div style="flex:1;min-width:240px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              <strong style="font-size:13px;color:#fff">${esc(item.name || 'Untitled website')}</strong>
+              ${loginBadge}
+              ${statusBadge}
+            </div>
+            <div style="margin-bottom:6px">${linkHtml}</div>
+            ${item.whyValuable ? `<div style="font-size:12px;color:var(--text);line-height:1.45">${esc(item.whyValuable)}</div>` : ''}
+            ${unitMeta}
+            ${rejectNote}
+          </div>
+          ${actions}
+        </div>`;
+      }).join('');
+
+  const addFormHtml = WEBSITE_QUEUE.showAddForm
+    ? `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;display:grid;gap:8px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <input id="wq-add-name" placeholder="Website name (e.g. CS Unplugged)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:inherit">
+          <input id="wq-add-url" placeholder="https://..." style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:inherit">
+        </div>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px">
+          <input id="wq-add-why" placeholder="Why is this valuable for Wesley PYP teachers?" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:inherit">
+          <input id="wq-add-unit" placeholder="Suggested unit (optional)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:inherit">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer">
+            <input id="wq-add-nologin" type="checkbox" checked> No individual student login required
+          </label>
+          <div style="display:flex;gap:8px">
+            <button class="btn-sm" onclick="toggleAddWebsiteForm(false)">Cancel</button>
+            <button class="btn-pri" style="padding:6px 12px;font-size:12px" onclick="submitNewWebsiteCandidate()">Add to queue</button>
+          </div>
+        </div>
+      </div>`
+    : '';
+
+  const errHtml = WEBSITE_QUEUE.error
+    ? `<div style="font-size:11px;color:#fca5a5;margin-bottom:8px">${esc(WEBSITE_QUEUE.error)}</div>`
+    : '';
+
+  return `<div class="card" style="padding:16px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#fff">New Websites Review Queue</div>
+        <div style="font-size:12px;color:var(--dim);margin-top:2px">Free educational sites surfaced during lesson refresh or added by coordinators. Approve vetted sites or reject unsuitable ones.</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn-sm" onclick="toggleAddWebsiteForm()">+ Add website</button>
+        <button class="btn-sm" onclick="loadWebsiteQueue()" title="Reload queue from Drive">↻ Refresh</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      ${filterBtn('pending', 'Pending')}
+      ${filterBtn('approved', 'Approved')}
+      ${filterBtn('rejected', 'Rejected')}
+      ${filterBtn('all', 'All')}
+    </div>
+    ${errHtml}
+    ${addFormHtml}
+    ${rowsHtml}
+  </div>`;
+}
+
+function renderWebsiteQueue(){
+  const host = document.getElementById('website-queue-section');
+  if(!host) return;
+  host.innerHTML = renderWebsiteQueueHtml_(WEBSITE_QUEUE.items, WEBSITE_QUEUE.filter);
+  if(!WEBSITE_QUEUE.loadedOnce && !WEBSITE_QUEUE.loading && typeof loadWebsiteQueue === 'function'){
+    WEBSITE_QUEUE.loadedOnce = true;
+    loadWebsiteQueue();
+  }
+}
+
+function setWebsiteQueueFilter(nextFilter){
+  WEBSITE_QUEUE.filter = nextFilter || 'pending';
+  renderWebsiteQueue();
+}
+
+function toggleAddWebsiteForm(force){
+  WEBSITE_QUEUE.showAddForm = typeof force === 'boolean' ? force : !WEBSITE_QUEUE.showAddForm;
+  renderWebsiteQueue();
+}
+
+async function loadWebsiteQueue(){
+  WEBSITE_QUEUE.loading = true;
+  WEBSITE_QUEUE.error = '';
+  const host = document.getElementById('website-queue-section');
+  if(host) host.innerHTML = renderWebsiteQueueHtml_(WEBSITE_QUEUE.items, WEBSITE_QUEUE.filter);
+  try{
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(withGASToken({ action: 'websitequeuelist' }))
+    });
+    const res = await resp.json();
+    if(res && res.error) throw new Error(res.reason || res.error);
+    WEBSITE_QUEUE.items = Array.isArray(res && res.items) ? res.items : [];
+  }catch(err){
+    WEBSITE_QUEUE.error = 'Could not load website review queue: ' + ((err && err.message) || err);
+  }finally{
+    WEBSITE_QUEUE.loading = false;
+    WEBSITE_QUEUE.loadedOnce = true;
+    if(document.getElementById('website-queue-section')){
+      document.getElementById('website-queue-section').innerHTML = renderWebsiteQueueHtml_(WEBSITE_QUEUE.items, WEBSITE_QUEUE.filter);
+    }
+  }
+}
+
+async function decideWebsiteQueueItem(id, status){
+  let reason = '';
+  if(status === 'rejected' && typeof window !== 'undefined' && typeof window.prompt === 'function'){
+    const typed = window.prompt('Optional reason for rejecting this website (leave blank if none):', '');
+    if(typed === null) return;
+    reason = String(typed || '').trim();
+  }
+  const idx = WEBSITE_QUEUE.items.findIndex(it => it && it.id === id);
+  const prev = idx !== -1 ? Object.assign({}, WEBSITE_QUEUE.items[idx]) : null;
+  if(idx !== -1){
+    WEBSITE_QUEUE.items[idx] = Object.assign({}, WEBSITE_QUEUE.items[idx], {
+      status: status,
+      rejectionReason: status === 'rejected' ? reason : ''
+    });
+    renderWebsiteQueue();
+  }
+  try{
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(withGASToken({ action: 'websitequeuedecide', id, status, rejectionReason: reason }))
+    });
+    const res = await resp.json();
+    if(res && res.error) throw new Error(res.reason || res.error);
+    if(res && res.item && idx !== -1) WEBSITE_QUEUE.items[idx] = res.item;
+    setStatus(`Website marked ${status}`);
+  }catch(err){
+    if(prev && idx !== -1) WEBSITE_QUEUE.items[idx] = prev;
+    WEBSITE_QUEUE.error = 'Could not update website status: ' + ((err && err.message) || err);
+    setStatus('Website review update failed', 'error');
+  }
+  renderWebsiteQueue();
+}
+
+async function submitNewWebsiteCandidate(){
+  const name = (document.getElementById('wq-add-name')?.value || '').trim();
+  const rawUrl = (document.getElementById('wq-add-url')?.value || '').trim();
+  const whyValuable = (document.getElementById('wq-add-why')?.value || '').trim();
+  const suggestedForUnit = (document.getElementById('wq-add-unit')?.value || '').trim();
+  const noStudentLogin = !!document.getElementById('wq-add-nologin')?.checked;
+  const url = safeQueueUrl_(rawUrl);
+  if(!name || !url){
+    WEBSITE_QUEUE.error = 'Enter a website name and a valid https:// or http:// URL.';
+    renderWebsiteQueue();
+    return;
+  }
+  WEBSITE_QUEUE.error = '';
+  try{
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(withGASToken({
+        action: 'websitequeueadd',
+        item: { name, url, whyValuable, suggestedForUnit, noStudentLogin, status: 'pending' }
+      }))
+    });
+    const res = await resp.json();
+    if(res && res.error) throw new Error(res.reason || res.error);
+    if(Array.isArray(res && res.items)) WEBSITE_QUEUE.items = res.items;
+    WEBSITE_QUEUE.showAddForm = false;
+    setStatus('Website added to review queue');
+  }catch(err){
+    WEBSITE_QUEUE.error = 'Could not add website: ' + ((err && err.message) || err);
+  }
+  renderWebsiteQueue();
 }

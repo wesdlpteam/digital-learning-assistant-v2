@@ -3,7 +3,7 @@ let DATA = [];
 // stamp on the <script src="js/..."> tags in DLA_Studio.html. Bumping the
 // number changes every code file's web address, which forces browsers to
 // download the new code instead of reusing a stale cached copy.
-const APP_VERSION = '5.94';
+const APP_VERSION = '5.95';
 
 // Reliable "get the latest version" action used by the ↻ latest button.
 // Reloads the whole app from the network with a one-off unique address so the
@@ -235,6 +235,15 @@ function cleanSuggestionObject_(s){
   if(out.suggestion != null) out.suggestion = cleanSuggestionText_(out.suggestion);
   if(out.url != null) out.url = cleanMinecraftLessonUrl_(out.url);
   if(out.lessonUrl != null) out.lessonUrl = cleanMinecraftLessonUrl_(out.lessonUrl);
+  if(out.why != null) out.why = cleanSuggestionText_(out.why);
+  if(out.ref != null) out.ref = cleanSuggestionText_(out.ref);
+  if(out.diff && typeof out.diff === 'object'){
+    out.diff = Object.assign({}, out.diff);
+    if(out.diff.support != null) out.diff.support = cleanSuggestionText_(out.diff.support);
+    if(out.diff.stretch != null) out.diff.stretch = cleanSuggestionText_(out.diff.stretch);
+  }
+  if(Array.isArray(out.urls)) out.urls = out.urls.map(cleanMinecraftLessonUrl_).filter(Boolean);
+  if(out.stem === true) out.stem = true;
   return out;
 }
 function cleanChangeObject_(c){
