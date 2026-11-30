@@ -48,6 +48,7 @@
         "Sphero BOLT",
         "Sphero Indi",
         "Stellarium",
+        "Stop Motion Studio",
         "Tablet Magnifiers",
         "Tale-Bot Pro",
         "Teachable Machine",
@@ -273,6 +274,10 @@
         "insta360 luna ultra 8k gimbal camera": {
           "min": 3,
           "max": 6
+        },
+        "stop motion studio": {
+          "min": -2,
+          "max": 6
         }
       }
     },
@@ -365,6 +370,12 @@
         "is": "a stabilised 3-axis pocket gimbal camera (shared Creator Bundle across all three campuses) with wide and telephoto lenses, slow motion, and a detachable remote screen",
         "good": "smooth walking documentaries, science-in-motion close-ups, slow-motion experiments and student-directed interviews",
         "avoid": "only pick this shared campus kit when camera stabilisation, zoom or slow-motion clarity genuinely elevates the shoot over a regular iPad.",
+        "realWorld": ""
+      },
+      "stop motion studio": {
+        "is": "a frame-by-frame stop-motion animation app",
+        "good": "a stop-motion animation that explains a process or tells a story",
+        "avoid": "",
         "realWorld": ""
       }
     }
