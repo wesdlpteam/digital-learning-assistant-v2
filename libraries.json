@@ -23,6 +23,8 @@
         "Google Maps",
         "IMovie",
         "Insta360 camera",
+        "Insta360 Luna Ultra 8K Gimbal Camera",
+        "LEGO Education Computer Science & AI",
         "Lego Spike Prime",
         "Merge Cubes",
         "Micro:bit",
@@ -30,6 +32,7 @@
         "Microsoft Forms",
         "Minecraft Education",
         "National Geographic MapMaker",
+        "Ozobot Ari",
         "Padlet",
         "PicCollage",
         "Podcast Equipment",
@@ -46,6 +49,7 @@
         "Sphero Indi",
         "Stellarium",
         "Tablet Magnifiers",
+        "Tale-Bot Pro",
         "Teachable Machine",
         "Tinkercad",
         "Wise Discussion Chatbots"
@@ -253,6 +257,22 @@
         "stellarium": {
           "min": 2,
           "max": 6
+        },
+        "tale-bot pro": {
+          "min": -2,
+          "max": 2
+        },
+        "lego education computer science & ai": {
+          "min": 3,
+          "max": 6
+        },
+        "ozobot ari": {
+          "min": 0,
+          "max": 6
+        },
+        "insta360 luna ultra 8k gimbal camera": {
+          "min": 3,
+          "max": 6
         }
       }
     },
@@ -312,15 +332,39 @@
         "realWorld": ""
       },
       "bloxels": {
-        "is": "Bloxels is a game-making tool that lets students build pixel-art characters, settings and playable video games using an app, with optional physical blocks and a game board.",
-        "good": "Students can create a platform game with original characters and settings, retell a story through playable scenes, and test and improve their games using classmates' feedback.",
-        "avoid": "Avoid treating game-building time as evidence of subject learning unless students' game content or explanations show what they understand.",
+        "is": "a no-code video game builder on iPads (300 Wesley accounts and 16 shared physical gameboards across campuses)",
+        "good": "designing pixel-art characters, game levels, hazards and rules on a physical pixel board or iPad grid, then play-testing each other's games",
+        "avoid": "best for storytelling, interactive simulation and iterative game design rather than simple quiz revision.",
         "realWorld": ""
       },
       "stellarium": {
         "is": "Stellarium is a digital planetarium that shows the sky from different places and times to help students explore stars, planets and constellations.",
         "good": "Students can set their local place and viewing time to plan a stargazing session, sketch labelled sky maps, or compare the Moon's position and appearance across several dates.",
         "avoid": "Avoid treating constellation pictures as universal, as different cultures group and interpret stars differently.",
+        "realWorld": ""
+      },
+      "tale-bot pro": {
+        "is": "a screen-free programmable floor robot for early years (12 shared robots across all three campuses) coded directly with colour-coded buttons on its back, adding voice recording, repeat loops and drawing slots",
+        "good": "Kinder-Year 2 students programming floor paths, story retells, counting grids and adapted Bee-Bot mats with spoken voice prompts",
+        "avoid": "for early years (Kinder-Year 2) only; use Sphero BOLT, Micro:bit or Ozobot Ari for older learners.",
+        "realWorld": ""
+      },
+      "lego education computer science & ai": {
+        "is": "a hands-on LEGO robotics and AI kit for ages 8+ (Set 45521, 7 shared kits across all three campuses) combining bricks, a double motor, a colour sensor, connection cards, and guided lessons in the no-login Coding Canvas",
+        "good": "Year 3-6 students building physical mechanisms, coding motors and colour-sensor responses, or exploring sensor-driven AI classification with real Teacher Portal PIN lessons",
+        "avoid": "not for Kinder-Year 2 (ages 8+ only). Do not force-fit into units that lack a clear robotics, sensor, system or AI connection.",
+        "realWorld": ""
+      },
+      "ozobot ari": {
+        "is": "a pocket programmable robot (18-pack shared across all three campuses) with a round touchscreen, distance and motion sensors, and three coding levels (Color Codes, Blockly, Python)",
+        "good": "Prep-Year 2 mapping routes with Color Codes markers, or Year 3-6 coding interactive maths, science and maze investigations with sensors",
+        "avoid": "keep activities grounded in surface paths, light/touch feedback, or distance-sensor reactions rather than long off-screen construction.",
+        "realWorld": ""
+      },
+      "insta360 luna ultra 8k gimbal camera": {
+        "is": "a stabilised 3-axis pocket gimbal camera (shared Creator Bundle across all three campuses) with wide and telephoto lenses, slow motion, and a detachable remote screen",
+        "good": "smooth walking documentaries, science-in-motion close-ups, slow-motion experiments and student-directed interviews",
+        "avoid": "only pick this shared campus kit when camera stabilisation, zoom or slow-motion clarity genuinely elevates the shoot over a regular iPad.",
         "realWorld": ""
       }
     }
