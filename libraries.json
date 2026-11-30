@@ -6,7 +6,6 @@
         "Adobe Express",
         "Animating a Character with Adobe Express",
         "Aqua - Adobe for Kids",
-        "Beebots",
         "Bloxels",
         "Book Creator",
         "Brushes Redux",
@@ -25,7 +24,6 @@
         "IMovie",
         "Insta360 camera",
         "Lego Spike Prime",
-        "Mathigon",
         "Merge Cubes",
         "Micro:bit",
         "Microsoft Excel",
@@ -37,7 +35,6 @@
         "Podcast Equipment",
         "Podcasting using Canva",
         "Popplet",
-        "PromptSmart",
         "Puppet Pals",
         "Scaniverse",
         "ScratchJr",
@@ -48,8 +45,6 @@
         "Sphero BOLT",
         "Sphero Indi",
         "Stellarium",
-        "Stop Motion Studio",
-        "Swift Playgrounds",
         "Tablet Magnifiers",
         "Teachable Machine",
         "Tinkercad",
@@ -78,10 +73,6 @@
         "forms": {
           "min": 2,
           "max": 6
-        },
-        "beebots": {
-          "min": 0,
-          "max": 2
         },
         "sphero indi": {
           "min": -2,
@@ -134,10 +125,6 @@
         "scratchjr": {
           "min": 0,
           "max": 2
-        },
-        "stop motion studio": {
-          "min": -2,
-          "max": 6
         },
         "chatterpix kids": {
           "min": -2,
@@ -252,18 +239,6 @@
           "max": 6
         },
         "scaniverse": {
-          "min": 2,
-          "max": 6
-        },
-        "mathigon": {
-          "min": 1,
-          "max": 6
-        },
-        "swift playgrounds": {
-          "min": 3,
-          "max": 6
-        },
-        "promptsmart": {
           "min": 2,
           "max": 6
         },
