@@ -148,7 +148,12 @@ ANIMATE CHARACTER RULE: Whenever a suggestion involves a talking character, anim
 GREEN SCREEN RULE: Instead of physical Green Screen Kits (which are banned), suggest Canva Remove Background. Good example:
 "Students record themselves as youth reporters presenting from a digital newsroom, protest site, disaster zone, gallery wall or community setting related to a global issue. Using Canva's Remove Background feature, they place themselves into a relevant visual scene and produce a short awareness video that explains the issue, its impact and a possible call to action."
 
-ENCODING: Use standard straight apostrophes (') only. Do NOT use curly/smart quotes. Do NOT use line breaks inside JSON string values.`;
+ENCODING: Use standard straight apostrophes (') only. Do NOT use curly/smart quotes. Do NOT use line breaks inside JSON string values.
+
+NO VAGUE VIDEO OR BOOK CARDS (HARD RULE):
+- Never write vague "selected clips", "teacher-selected video", "curated clips" or "teacher-selected audiobook" cards for Clickview or Epic.
+- Only pick Clickview when a verified video title from the ClickView Video Library (or a specific video title named in the unit planner) genuinely fits the unit. Name the exact video title in quotes inside the description (and include its URL if one is listed). Never invent a ClickView title.
+- Never pick Epic unless the unit planner itself names a specific book or series title.`;
 
 // How ideas may name more than one app (Nathan, 2026-11-18). KEEP WORD-FOR-WORD IN SYNC
 // with MULTI_APP_RULES in gas_backend/ToolCards.js (tests/tool-cards-prompt-sync compares them).
@@ -1410,7 +1415,7 @@ async function fixAllOfType(type){
 // ========== LIBRARIES — stored in libraries.json on Drive/GitHub ==========
 
 const LIBRARIES_GITHUB_URL = 'https://wesdlpteam.github.io/digital-learning-assistant-v2/libraries.json';
-let LIBRARIES = { minecraft: [], microbit: [] };
+let LIBRARIES = { minecraft: [], microbit: [], clickview: [] };
 let LIBRARIES_META = {};
 let LIBRARIES_FILE_ID = null;
 
@@ -1429,6 +1434,13 @@ const LIBRARY_DEFAULTS = {
     urlPrefix: 'https://microbit.org/teach/lessons/?selected=',
     urlHint: 'Paste a lesson URL from microbit.org',
     subjects: ['MATHEMATICS','SCIENCE','CODING & COMPUTER SCIENCE','SEL & LIFE SKILLS','ARTS & DESIGN']
+  },
+  clickview: {
+    name: 'Clickview Videos', icon: '🎬',
+    urlPattern: 'online.clickview.com.au',
+    urlPrefix: 'https://online.clickview.com.au/',
+    urlHint: 'Add verified ClickView video titles (and optional Wesley share links) from ClickView Australia',
+    subjects: ['SCIENCE','SOCIAL STUDIES & HISTORY','LANGUAGE & LITERACY','SEL & LIFE SKILLS','ARTS & DESIGN','MATHEMATICS','DIGITAL CITIZENSHIP','OTHER']
   }
 };
 
@@ -1441,7 +1453,7 @@ function getLibraryMeta(key){
 
 function getLibraryKeys(){
   // Return all library keys (excluding _meta), with known ones first
-  const known = ['minecraft','microbit'];
+  const known = ['minecraft','microbit','clickview'];
   const all = Object.keys(LIBRARIES).filter(k => k !== '_meta' && Array.isArray(LIBRARIES[k]));
   const ordered = known.filter(k => all.includes(k));
   all.forEach(k => { if(!ordered.includes(k)) ordered.push(k); });
@@ -1531,6 +1543,7 @@ async function loadLibraries(){
     // Ensure known keys exist
     if(!LIBRARIES.minecraft) LIBRARIES.minecraft = [];
     if(!LIBRARIES.microbit) LIBRARIES.microbit = [];
+    if(!LIBRARIES.clickview) LIBRARIES.clickview = [];
     return true;
   }
 

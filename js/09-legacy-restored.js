@@ -1442,7 +1442,7 @@ function renderLibraries(){
   container.innerHTML = keys.map(key => {
     const meta = getLibraryMeta(key);
     const lessons = getLibraryLessons(key);
-    const isBuiltIn = key === 'minecraft' || key === 'microbit';
+    const isBuiltIn = key === 'minecraft' || key === 'microbit' || key === 'clickview';
     const subjects = meta.subjects || COMMON_SUBJECTS;
     const subjectOptions = subjects.map(s => `<option value="${esc(s)}">${esc(s.split('&').map(p=>p.trim().charAt(0).toUpperCase()+p.trim().slice(1).toLowerCase()).join(' & '))}</option>`).join('');
 
