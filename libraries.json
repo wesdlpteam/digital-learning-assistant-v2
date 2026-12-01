@@ -24,7 +24,7 @@
         "IMovie",
         "Insta360 camera",
         "Insta360 Luna Ultra 8K Gimbal Camera",
-        "LEGO Education Computer Science & AI",
+        "Lego Spike",
         "Lego Spike Prime",
         "Merge Cubes",
         "Micro:bit",
@@ -108,7 +108,7 @@
           "max": 6
         },
         "seesaw": {
-          "min": -2,
+          "min": 0,
           "max": 4
         },
         "canva": {
@@ -156,7 +156,7 @@
           "max": 6
         },
         "field guide to victoria": {
-          "min": 0,
+          "min": -2,
           "max": 6
         },
         "geoboard": {
@@ -217,15 +217,15 @@
         },
         "tablet magnifiers": {
           "min": -2,
-          "max": 1
+          "max": 3
         },
         "seek by inaturalist": {
           "min": -2,
-          "max": 3
+          "max": 6
         },
         "slow motion physical analysis": {
           "min": -2,
-          "max": 1
+          "max": 6
         },
         "teachable machine": {
           "min": 1,
@@ -259,11 +259,11 @@
           "min": 2,
           "max": 6
         },
-        "tale-bot pro": {
+        "tale bot pro": {
           "min": -2,
           "max": 2
         },
-        "lego education computer science & ai": {
+        "lego spike": {
           "min": 3,
           "max": 6
         },
