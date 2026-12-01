@@ -24,6 +24,7 @@
         "IMovie",
         "Insta360 camera",
         "Insta360 Luna Ultra 8K Gimbal Camera",
+        "LEGO Education Computer Science & AI",
         "Lego Spike",
         "Lego Spike Prime",
         "Merge Cubes",
@@ -278,6 +279,10 @@
         "stop motion studio": {
           "min": -2,
           "max": 6
+        },
+        "lego education computer science & ai": {
+          "min": 5,
+          "max": 5
         }
       }
     },
@@ -356,8 +361,8 @@
       },
       "lego education computer science & ai": {
         "is": "a hands-on LEGO robotics and AI kit for ages 8+ (Set 45521, 7 shared kits across all three campuses) combining bricks, a double motor, a colour sensor, connection cards, and guided lessons in the no-login Coding Canvas",
-        "good": "Year 3-6 students building physical mechanisms, coding motors and colour-sensor responses, or exploring sensor-driven AI classification with real Teacher Portal PIN lessons",
-        "avoid": "not for Kinder-Year 2 (ages 8+ only). Do not force-fit into units that lack a clear robotics, sensor, system or AI connection.",
+        "good": "Year 5 students building physical mechanisms, coding motors and colour-sensor responses, or exploring sensor-driven AI classification with real Teacher Portal PIN lessons",
+        "avoid": "requiring student accounts or assigning outside Year 5",
         "realWorld": ""
       },
       "ozobot ari": {
