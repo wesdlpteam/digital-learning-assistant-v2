@@ -335,7 +335,7 @@ const TOOL_AFFORDANCE_NOTES = {
   },
   'lego education computer science & ai': {
     is: 'a hands-on LEGO robotics and AI kit for ages 8+ (Set 45521, 7 shared kits across all three campuses) combining bricks, a double motor, a colour sensor, connection cards, and guided lessons in the no-login Coding Canvas',
-    good: 'Year 3-6 students building physical mechanisms, coding motors and colour-sensor responses, or exploring sensor-driven AI classification with real Teacher Portal PIN lessons',
+    good: 'Year 5 students building physical mechanisms, coding motors and colour-sensor responses, or exploring sensor-driven AI classification with real Teacher Portal PIN lessons',
     avoid: 'not for Kinder-Year 2 (ages 8+ only). Do not force-fit into units that lack a clear robotics, sensor, system or AI connection.'
   },
   'lego spike prime': {
@@ -773,8 +773,10 @@ const DEFAULT_BANNED_TOOLS = [
 ];
 
 const DEFAULT_TOOL_AGE_RANGES = {
+  // Prep–Year 4 portfolio
+  'Seesaw': {min:0,max:4},
   // Kinder–Year 6 (kinder-appropriate per the GAS audit prompt rules)
-  'Seesaw': {min:-2,max:6}, 'Epic': {min:-2,max:6}, 'PicCollage': {min:-2,max:6},
+  'Epic': {min:-2,max:6}, 'PicCollage': {min:-2,max:6},
   'Freeform': {min:-2,max:6}, 'Brushes Redux': {min:-2,max:6}, 'Book Creator': {min:-2,max:6},
   // All other Prep–Year 6
   'GarageBand': {min:0,max:6}, 'iMovie': {min:0,max:6}, 'Google Maps': {min:0,max:6},
@@ -792,7 +794,7 @@ const DEFAULT_TOOL_AGE_RANGES = {
   'Puppet Pals': {min:-2,max:2}, 'Sphero Indi': {min:-2,max:2}, 'Ozobot Ari': {min:0,max:6}, 'Bloxels': {min:0,max:6},
   // Year 3+
   'Sphero BOLT': {min:3,max:6}, 'Lego Spike Essential': {min:3,max:6}, 'Micro:bit': {min:3,max:6},
-  'LEGO Education Computer Science & AI': {min:3,max:6}, 'Insta360 Luna Ultra 8K Gimbal Camera': {min:3,max:6},
+  'LEGO Education Computer Science & AI': {min:5,max:5}, 'Insta360 Luna Ultra 8K Gimbal Camera': {min:3,max:6},
   'Scratch': {min:3,max:6}, 'Stop Motion Studio': {min:3,max:6}, 'Adobe Express': {min:3,max:6},
   'Canva': {min:3,max:6}, 'Padlet': {min:3,max:6},
   'Kahoot': {min:3,max:6}, 'Tinkercad': {min:3,max:6}, 'Explain Everything': {min:3,max:6},
