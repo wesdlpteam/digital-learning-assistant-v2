@@ -913,7 +913,10 @@ function clearSession(){
     });
 
     var incompleteEntries = (DATA || []).filter(function(entry){
-      return entry.audited === false || getSugs(entry).length < 6 || getSugs(entry).some(function(s){ return !s || !s.t || !String(s.t).trim() || String(s.t).trim() === 'TBA'; });
+      var sugs = getSugs(entry);
+      var hasStem = sugs.some(function(s){ return s && s.stem === true; });
+      var minLen = hasStem ? (/kinder/i.test(String(entry.yl || '')) ? 4 : 5) : 6;
+      return entry.audited === false || sugs.length < minLen || sugs.some(function(s){ return !s || !s.t || !String(s.t).trim() || String(s.t).trim() === 'TBA'; });
     });
     var sorted = Object.entries(toolCounts)
       .sort(function(a,b){ return b[1] - a[1] || a[0].localeCompare(b[0]); })

@@ -121,28 +121,33 @@ const DLA_TOOL_MENTION_OVERRIDES = {
   'podcasting using canva': 'podcast\\w*[\\s\\S]{0,40}canva',
   'national geographic mapmaker': 'map\\s*maker',
   'field guide to victoria': 'field\\s*guide',
-  'wise discussion chatbots': 'discussion\\s+chatbots?',
+  'wise discussion chatbots': 'discussion\\s+chatbots?|wise\\s+(?:discussion|chatbot|ai|socratic)|socratic\\s+tutor|\\bwise\\b[\\s\\S]{0,40}(?:scenario|character\\s+interview|tutor|chatbot)',
   'insta360 camera': 'insta\\s*360',
+  'insta360 luna ultra 8k gimbal camera': 'insta\\s*360',
   'animating a character with adobe express': 'adobe\\s*express',
   'adobe express': 'adobe\\s*express',
   '3d printers': '3d[\\s-]?print',
   'microsoft excel': '\\bexcel\\b',
   'microsoft forms': 'microsoft\\s+forms?',
-  'seek by inaturalist': 'inaturalist',
+  'seek by inaturalist': 'inaturalist|\\bseek\\b',
   'teachable machine': 'teachable\\s*machine',
-  'slow motion physical analysis': 'slow[\\s-]?motion',
+  'slow motion physical analysis': 'slow[\\s-]?motion|slo[\\s-]?mo',
   'tablet magnifiers': 'magnif',
   'dollar street': 'dollar\\s*street',
   'sky map': 'sky\\s*map',
   'google maps': 'google\\s*maps',
-  'imovie': 'imovie'
+  'imovie': 'imovie',
+  'tale-bot pro': 'tale[\\s-]?bot',
+  'ozobot ari': 'ozobot',
+  'lego education computer science & ai': 'lego\\s+(?:education|coding\\s+canvas|cs)'
 };
 // Names too generic to serve as mismatch EVIDENCE ("epic adventure",
 // "freeform discussion"). Still fine for the own-label check.
 const DLA_MENTION_EVIDENCE_EXCLUDE = {
   'epic': 1, 'freeform': 1, 'sketchbook': 1, 'apple clips': 1,
   'microsoft excel': 1, 'microsoft forms': 1, '3d printers': 1,
-  'tablet magnifiers': 1, 'podcast equipment': 1, 'geoboard': 1
+  'tablet magnifiers': 1, 'podcast equipment': 1, 'geoboard': 1,
+  'seesaw': 1
 };
 const _dlaMentionRegexCache = {};
 function dlaToolKeyPlain_(t){ return String(t || '').toLowerCase().trim(); }
@@ -271,12 +276,24 @@ function approvedToolsForYear_(yv){
   return approved.filter(name => { const r = toolAgeRangeFor(name); return !r || (yv >= r.min && yv <= r.max); });
 }
 
+function isStemCard_(s, slotIdx){
+  return Boolean((s && s.stem === true) || slotIdx === 5);
+}
+
+function expectedMinSugs_(entry, realSugs){
+  const hasStem = Array.isArray(realSugs) && realSugs.some(s => s && s.stem === true);
+  if(!hasStem) return 6;
+  const yv = yearLevelValueFromLabel(entry && entry.yl);
+  return (yv !== null && yv < 0) ? 4 : 5;
+}
+
 function getIssues(){
   const incomplete=[], banned=[], duplicates=[], offWhitelist=[], missingPlanner=[], ageMismatch=[], toolMismatch=[], quoteCorrupt=[];
   DATA.forEach((e,idx)=>{
     const sugs=getSugs(e);
     const realSugs=sugs.filter(isRealSug);
-    if(realSugs.length<6) incomplete.push({e,idx,type:'incomplete',detail:`${realSugs.length}/6 — no planner uploaded`});
+    const minExpected = expectedMinSugs_(e, realSugs);
+    if(realSugs.length < minExpected) incomplete.push({e,idx,type:'incomplete',detail:`${realSugs.length}/${minExpected} — no planner uploaded`});
 
     // Scrambled-quote detection: Wise Discussion Chatbot cards whose quote marks were
     // lossy-transcoded to "?" (e.g. ?Topic? / week??). Cleared by fixScrambledWiseCards().
@@ -289,8 +306,8 @@ function getIssues(){
     const bannedSeen = new Set();
     sugs.forEach((s, slotIdx)=>{
       if(!s || !isRealSug(s)) return;
-      // STEM Design Cycle slot (#6, index 5) titles are activity names, not tech tools — skip banned-tool match.
-      if(slotIdx === 5) return;
+      // STEM Design Cycle card titles are activity names, not tech tools — skip banned-tool match.
+      if(isStemCard_(s, slotIdx)) return;
       const tool = sugTool(s);
       // 2026-05-26: Dropped the description-side banned scan. Short banned
       // aliases ('teams', 'flip', 'sway') were substring-matching common
@@ -320,8 +337,8 @@ function getIssues(){
     tools.forEach(t=>{ if(seen.has(t)) duplicates.push({e,idx,type:'duplicate',detail:`"${sugTool(realSugs[tools.indexOf(t)])}" appears twice`}); seen.add(t); });
 
     realSugs.forEach((s, slotIdx)=>{
-      // STEM Design Cycle slot (#6, index 5) is exempt from whitelist + age checks
-      if(slotIdx === 5) return;
+      // STEM Design Cycle card is exempt from whitelist + age checks
+      if(isStemCard_(s, slotIdx)) return;
       const t=sugTool(s);
       if(t && dashboardBannedToolMatch_(t)) return;
       if(t&&!isWhitelisted(t))
