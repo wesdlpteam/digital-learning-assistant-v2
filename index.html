@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Wesley Digital Learning Assistant</title>
-<script>window.APP_VERSION='2026-12-02-1';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
+<script>window.APP_VERSION='2026-12-02-2';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpolygon points='19,3 10,17 15,17 13,29 22,15 17,15' fill='%23CDEB45'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='26' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='6' r='1.5' fill='%237ED957' opacity='0.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2401,7 +2401,7 @@ h+='</div></section>';
 
 else if(v==="campus"){
 h+='<header class="c5-view-head"><span class="pill-chip" style="background:'+CC[ca]+';color:'+CTX[ca]+'">'+escapeHtml(CN[ca])+'</span><h2 class="sec-title">Choose a year level.</h2></header><div class="yg">';
-for(const y of YO){const us=gu(ca,y);if(!us.length)continue;const c=YC[y];const stg=y.indexOf('Kinder')!==-1?'Early Childhood':'Junior School';
+for(const y of YO){const us=gu(ca,y);if(!us.length)continue;const c=YC[y];const stg=y.indexOf('Kinder')!==-1?'Early Childhood':(y==='Year 5'||y==='Year 6'?'Middle School':'Junior School');
 h+='<div class="yc" role="button" tabindex="0" onclick="nv(\'yl\',\''+y+'\')" data-color="'+c+'" style="--yc:'+c+'"><div class="yc-top"><span class="yc-stage"><span class="yc-dot" style="background:'+c+'"></span>'+stg+'</span><span class="yc-count">'+us.length+' '+(us.length===1?'unit':'units')+'</span></div><h3>'+escapeHtml(y)+'</h3><div class="yc-cue">Explore units &rarr;</div></div>';}
 h+='</div>';}
 
