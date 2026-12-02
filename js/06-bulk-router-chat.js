@@ -345,9 +345,15 @@ function getIssues(){
         offWhitelist.push({e,idx,type:'offwhitelist',detail:`"${t}" not in approved list`});
       if(t){
         const _yv = yearLevelValueFromLabel(e.yl);
-        const _range = toolAgeRangeFor(t);
-        if(_yv !== null && _range && (_yv < _range.min || _yv > _range.max)){
-          ageMismatch.push({e,idx,type:'agemismatch',detail:`"${t}" is for ${ageRangeLabel(_range)}, this unit is ${e.yl}`});
+        if(_yv !== null){
+          const _parts = t.includes('+') ? t.split('+').map(p=>p.trim()).filter(Boolean) : [t];
+          for(const _part of _parts){
+            const _range = toolAgeRangeFor(_part);
+            if(_range && (_yv < _range.min || _yv > _range.max)){
+              ageMismatch.push({e,idx,type:'agemismatch',detail:`"${_part}" is for ${ageRangeLabel(_range)}, this unit is ${e.yl}`});
+              break;
+            }
+          }
         }
       }
       // Label/write-up mismatch: the labelled tool never appears in its own

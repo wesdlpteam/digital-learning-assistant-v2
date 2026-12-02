@@ -680,6 +680,7 @@ function lessonLinkLabel_(url){
   var map=[
     ['digitaltechnologieshub.edu.au','Open DT Hub lesson'],
     ['minecraft.net','Open Minecraft lesson'],
+    ['makecode.microbit.org','Open MakeCode lesson'],
     ['microbit.org','Open micro:bit lesson'],
     ['scratchjr.org','Open ScratchJr activity'],
     ['teach.legoeducation.com','Open LEGO Education lesson'],
@@ -706,9 +707,21 @@ function lessonLinkLabel_(url){
     ['autodraw.com','Open AutoDraw'],
     ['helloruby.com','Open Hello Ruby activity'],
     ['museumsvictoria.com.au','Open Museums Victoria resource'],
+    ['vicflora.rbg.vic.gov.au','Open VicFlora guide'],
     ['rbg.vic.gov.au','Open Royal Botanic Gardens resource'],
     ['australian.museum','Open Australian Museum resource'],
+    ['yumi-sabe.aiatsis.gov.au','Open 50 Words map'],
     ['aiatsis.gov.au','Open AIATSIS resource'],
+    ['thenational.academy','Open Oak National Academy'],
+    ['uwa.edu.au','Open UWA SPICE guide'],
+    ['victoriancollections.net.au','Open Victorian Collections'],
+    ['gambay.com.au','Open Gambay Languages Map'],
+    ['pz.harvard.edu','Open Project Zero routines'],
+    ['education.theiet.org','Open IET Primary resource'],
+    ['amaze.org','Open Amaze Jr'],
+    ['rdn.bc.ca','Open RDN nature guide'],
+    ['commonsense.org','Open Common Sense Education'],
+    ['library.gov.au','Open National Library resource'],
     ['apple.com','Open Apple Education guide'],
     ['clickview.com.au','Open ClickView resource'],
     ['teachablemachine.withgoogle.com','Open Teachable Machine'],
@@ -740,14 +753,30 @@ function lessonLinkLabel_(url){
 }
 function cardLinksHtml_(item){
   if(!item)return {lessonUrl:'',lessonLabel:'',lessonHtml:'',resHtml:'',cpResources:[]};
+  function normLink_(u){return String(u||'').trim().replace(/\/+$/,'').toLowerCase();}
   var url=safeHttpUrl_((item.url&&String(item.url).trim())||(function(){var m=(item.d||'').match(/https?:\/\/[^\s)]+/);return m?m[0]:'';})());
+  var urlNorm=url?normLink_(url):'';
   var label=lessonLinkLabel_(url);
+  if(url&&Array.isArray(item.ref)){
+    for(var i=0;i<item.ref.length;i++){
+      var mr=item.ref[i];
+      var mru=safeHttpUrl_(mr&&mr.url);
+      if(mru&&normLink_(mru)===urlNorm&&mr.label&&String(mr.label).trim()){
+        label=String(mr.label).trim();
+        break;
+      }
+    }
+  }
   var lessonHtml=url?'<a class="sg-lesson-btn" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer"><span class="sg-lesson-ico">&#128279;</span><span class="sg-lesson-main">'+escapeHtml(label)+'</span><span class="sg-lesson-arrow">&rarr;</span></a>':'';
   var docs=(typeof window!=='undefined'&&window.DOCS)?window.DOCS:(typeof DOCS!=='undefined'?DOCS:null);
   var doc=(item.docKey&&docs&&docs[item.docKey])?docs[item.docKey]:null;
   var resHtml='';
   var cpResources=[];
-  if(url)cpResources.push({label:label,url:url});
+  var seenUrls={};
+  if(url){
+    cpResources.push({label:label,url:url});
+    seenUrls[urlNorm]=true;
+  }
   if(doc&&doc.url)cpResources.push({label:doc.n,url:doc.url});
   if(item.ref||doc){
     var rl='<div class="sg-refs"><div class="sg-label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h8M4 8h8M4 12h5"/><rect x="2" y="2" width="12" height="12" rx="2"/></svg> Resources</div>';
@@ -760,6 +789,9 @@ function cardLinksHtml_(item){
       item.ref.forEach(function(r){
         var ru=safeHttpUrl_(r&&r.url);
         if(!ru)return;
+        var run=normLink_(ru);
+        if(seenUrls[run])return;
+        seenUrls[run]=true;
         rn++;
         rl+='<a class="sg-ref-link" href="'+escapeHtml(ru)+'" target="_blank" rel="noopener noreferrer">&#128279; '+escapeHtml(r.label)+'</a>';
         cpResources.push({label:r.label,url:ru});
