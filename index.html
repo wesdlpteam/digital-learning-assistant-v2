@@ -248,6 +248,13 @@ button.c5-crumb:hover{color:#FFF;text-decoration:underline;text-underline-offset
 .sg-label svg{width:15px;height:15px;flex-shrink:0}
 .vb{background:#1A1F28;border:1px solid rgba(205,235,69,.28);border-left:3px solid var(--ac);padding:12px 15px;border-radius:11px;font-size:13.5px;color:#E7F69E;line-height:1.58}
 
+.sg-swap-alert{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:rgba(245,166,35,.10);border:1px solid rgba(245,166,35,.44);color:#FFFBEB;font-size:13.5px;line-height:1.52}
+.c5-stem-card .sg-swap-alert{background:rgba(245,166,35,.15);border-color:rgba(245,166,35,.55)}
+.sg-swap-ico{width:16px;height:16px;color:#FBBF24;flex-shrink:0;margin-top:2px}
+.sg-swap-txt{min-width:0}
+.sg-swap-tag{color:#FCD34D;font-weight:700;margin-right:4px}
+.sg-swap-msg{color:#FFFBEB;font-weight:700}
+
 .sg-lesson-btn{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;margin:0 0 14px;padding:8px 14px;text-decoration:none;background:rgba(205,235,69,.1);border:1px solid rgba(205,235,69,.38);border-radius:999px;color:#ECF8A3;font-size:13px;font-weight:700;letter-spacing:-.1px;transition:transform .15s,border-color .15s,background .15s;max-width:100%}
 .sg-lesson-btn:hover{transform:translateY(-1px);border-color:var(--ac);background:rgba(205,235,69,.18);color:#fff}
 .c5-stem-card .sg-lesson-btn{background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.45);color:#FDE68A}
@@ -842,6 +849,39 @@ function linkifyDesc(text){
   // URLs are matched against the escaped string — http:// and / survive escaping unchanged.
   var escaped = cleaned.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   return escaped.replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:var(--ac);text-decoration:underline;text-decoration-color:#555;text-underline-offset:3px;word-break:break-all">$1</a>');
+}
+
+function splitToolSwapNote_(text){
+  var raw=String(text||'');
+  if(!raw)return {body:'',note:''};
+  var m1=/\s*(The linked (?:staff )?card (?:mentions|uses)[^.!?]*[.!?])/i.exec(raw);
+  if(m1){
+    return {
+      body:raw.replace(m1[0],'').replace(/\s{2,}/g,' ').trim(),
+      note:m1[1].trim()
+    };
+  }
+  var m2=/,\s*and\s+(adapt the linked [^.!?]*)([.!?])/i.exec(raw);
+  if(m2){
+    return {
+      body:raw.replace(m2[0],m2[2]).replace(/\s{2,}/g,' ').trim(),
+      note:('Adapt'+m2[1].slice(5)+m2[2]).trim()
+    };
+  }
+  var m3=/,\s*adapting\s+(the linked [^.!?]*)([.!?])/i.exec(raw);
+  if(m3){
+    return {
+      body:raw.replace(m3[0],m3[2]).replace(/\s{2,}/g,' ').trim(),
+      note:('Adapt '+m3[1]+m3[2]).trim()
+    };
+  }
+  return {body:raw,note:''};
+}
+
+function toolSwapNoticeHtml_(note){
+  var s=String(note||'').trim();
+  if(!s)return '';
+  return '<div class="sg-swap-alert" role="note" aria-label="Wesley tool swap"><svg class="sg-swap-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div class="sg-swap-txt"><strong class="sg-swap-tag">Wesley tool swap:</strong> <strong class="sg-swap-msg">'+escapeHtml(s)+'</strong></div></div>';
 }
 
 // Data is loaded from data.json — edit that file (via Excel) to update lessons
@@ -2429,14 +2469,17 @@ mainSugs.forEach((s,si)=>{
   var _usiKey=_usedKey(window._usedData[_usi]),_usiDone=_isUsedLocally(_usiKey);
   var _iniKey=_intentKey(window._intentData[_ini]),_iniDone=_isIntentLocally(_iniKey);
 
+  var _descParts=splitToolSwapNote_(s.d);
+  var _swapHtml=toolSwapNoticeHtml_(_descParts.note);
+
   cardsHtml+='<article class="c5-card-wrap'+(seqIdx===0?' is-current':'')+'" data-seq-card="'+seqIdx+'" tabindex="-1"><div class="c5-card-inner" style="--tcl:'+tcl+'">'
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
       +'<span class="pill-chip" style="background:rgba(255,255,255,.06);border:1px solid #2C3442;color:'+tcl+'">Idea #'+(si+1)+' of '+mainSugs.length+'</span>'
     +'</div>'
     +_fits
     +'<h3 class="c5-card-tool">'+toolLabel+'</h3>'
-    +'<div class="c5-card-desc">'+linkifyDesc(s.d)+'</div>'
-    +_lessonHtml+_resHtml
+    +'<div class="c5-card-desc">'+linkifyDesc(_descParts.body)+'</div>'
+    +_swapHtml+_lessonHtml+_resHtml
     +'<div class="c5-meta-toggles">'+_why.btn+_diff.btn+'</div>'+_why.panel+_diff.panel
     +'<div class="c5-card-foot">'
       +'<button type="button" class="c5-btn-lime" onclick="openCopilotHelper('+_cpi+',this)">'+nico('chat',14)+' How do I teach this?</button>'
@@ -2468,7 +2511,9 @@ if(hasStem){
   var _stemWhy=pilotWhyParts_(stemSug,'why-stem');
   if(!_stemWhy.btn&&stemVa)_stemWhy=pilotWhyParts_({t:stemTool,why:stemVa},'why-stem');
   var _stemDiff=pilotDiffParts_(stemSug,'diff-stem');
-  window._stemData={tool:stemTool,toolLabel:stemToolLabel,desc:stemDesc,va:stemVa,fbi:_stemFbi,usi:_stemUsi,valueLabel:I.s,cpi:_stemCpi,fits:stemFits,why:_stemWhy,diff:_stemDiff,lessonHtml:_stemLinks.lessonHtml,resHtml:_stemLinks.resHtml};
+  var _stemDescParts=splitToolSwapNote_(stemDesc);
+  var _stemSwapHtml=toolSwapNoticeHtml_(_stemDescParts.note);
+  window._stemData={tool:stemTool,toolLabel:stemToolLabel,desc:stemDesc,va:stemVa,fbi:_stemFbi,usi:_stemUsi,valueLabel:I.s,cpi:_stemCpi,fits:stemFits,why:_stemWhy,diff:_stemDiff,swapHtml:_stemSwapHtml,lessonHtml:_stemLinks.lessonHtml,resHtml:_stemLinks.resHtml};
 
   var stemSeqIdx=seqCount++;
   stemRailHtml='<div class="c5-rail-stem"><div class="c5-rail-stem-head">Bonus STEM challenge</div><button type="button" class="c5-seq-item is-stem" data-seq-jump="'+stemSeqIdx+'" aria-current="false" style="--st:#F5A623"><span class="c5-seq-dot" aria-hidden="true"></span><span class="c5-seq-txt"><span class="c5-seq-stage">STEM Challenge</span><span class="c5-seq-tool">'+stemToolEsc+'</span></span></button></div>';
@@ -2476,8 +2521,8 @@ if(hasStem){
     +'<div class="c5-stem-top"><div class="c5-stem-top-left"><span class="c5-stem-badge" aria-hidden="true">'+nico('flask',15)+'</span><div class="c5-stem-top-text"><span class="c5-stem-top-title">STEM Design Challenge</span><span class="c5-stem-top-sub">Empathise · Define · Ideate · Prototype · Test</span></div></div></div>'
     +stemFits
     +'<h3 class="c5-card-tool">'+stemToolLabel+'</h3>'
-    +'<div class="c5-card-desc">'+linkifyDesc(stemDesc)+'</div>'
-    +_stemLinks.lessonHtml+_stemLinks.resHtml
+    +'<div class="c5-card-desc">'+linkifyDesc(_stemDescParts.body)+'</div>'
+    +_stemSwapHtml+_stemLinks.lessonHtml+_stemLinks.resHtml
     +'<div class="c5-meta-toggles">'+_stemWhy.btn+_stemDiff.btn+'</div>'+_stemWhy.panel+_stemDiff.panel
     +'<div class="c5-card-foot">'
       +'<button type="button" class="c5-btn-amber" onclick="openCopilotHelper('+_stemCpi+',this)">'+nico('chat',14)+' How do I teach this?</button>'
@@ -3166,7 +3211,7 @@ function openStem(){
   var old=document.getElementById('stemOverlay');if(old)old.remove();
   var _stemKey=_usedKey(window._usedData&&window._usedData[d.usi]);
   var _stemDone=_isUsedLocally(_stemKey);
-  var html='<div class="stem-modal" role="dialog" aria-modal="true" aria-labelledby="stemModalTitle"><button type="button" class="stem-modal-close" onclick="closeStem()" aria-label="Close STEM activity">✕</button><div class="stem-modal-header"><div class="stem-modal-icon" aria-hidden="true">🔬</div><div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac);margin-bottom:4px">STEM Design Cycle</div><div id="stemModalTitle" style="font-size:18px;font-weight:700;color:#FFF;line-height:1.3">'+d.toolLabel+'</div></div></div><div class="stem-modal-body"><div class="stem-label" style="margin-bottom:12px">🔄 Empathise → Define → Ideate → Prototype → Test</div>'+(d.fits||'')+'<div class="sg-desc" style="font-size:14px;line-height:1.55">'+linkifyDesc(d.desc)+'</div>'+(d.lessonHtml||'')+(d.resHtml||'')+'<div class="sg-copilot"><div class="sg-copilot-row"><button class="sg-copilot-btn" onclick="openCopilotHelper('+d.cpi+',this)"><span class="sg-copilot-ico">🤖</span><span class="sg-copilot-main">How do I teach this?</span></button>'+(d.why?d.why.btn:'')+(d.diff?d.diff.btn:'')+'</div>'+(d.why?d.why.panel:'')+(d.diff?d.diff.panel:'')+'</div><div class="sg-fb" style="margin-top:14px;padding-top:14px;border-top:1px solid #333"><button class="sg-used'+(_stemDone?' done':'')+'" data-ukey="'+encodeURIComponent(_stemKey)+'" onclick="markUsed('+d.usi+',this)">'+(_stemDone?'✅ Used — click to undo':'✓ I Used This')+'</button><div class="sg-react"><button onclick="openFB('+d.fbi+')" class="sg-fb-btn">💬 Feedback</button></div></div></div></div>';
+  var html='<div class="stem-modal" role="dialog" aria-modal="true" aria-labelledby="stemModalTitle"><button type="button" class="stem-modal-close" onclick="closeStem()" aria-label="Close STEM activity">✕</button><div class="stem-modal-header"><div class="stem-modal-icon" aria-hidden="true">🔬</div><div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ac);margin-bottom:4px">STEM Design Cycle</div><div id="stemModalTitle" style="font-size:18px;font-weight:700;color:#FFF;line-height:1.3">'+d.toolLabel+'</div></div></div><div class="stem-modal-body"><div class="stem-label" style="margin-bottom:12px">🔄 Empathise → Define → Ideate → Prototype → Test</div>'+(d.fits||'')+'<div class="sg-desc" style="font-size:14px;line-height:1.55">'+linkifyDesc(splitToolSwapNote_(d.desc).body)+'</div>'+(d.swapHtml||'')+(d.lessonHtml||'')+(d.resHtml||'')+'<div class="sg-copilot"><div class="sg-copilot-row"><button class="sg-copilot-btn" onclick="openCopilotHelper('+d.cpi+',this)"><span class="sg-copilot-ico">🤖</span><span class="sg-copilot-main">How do I teach this?</span></button>'+(d.why?d.why.btn:'')+(d.diff?d.diff.btn:'')+'</div>'+(d.why?d.why.panel:'')+(d.diff?d.diff.panel:'')+'</div><div class="sg-fb" style="margin-top:14px;padding-top:14px;border-top:1px solid #333"><button class="sg-used'+(_stemDone?' done':'')+'" data-ukey="'+encodeURIComponent(_stemKey)+'" onclick="markUsed('+d.usi+',this)">'+(_stemDone?'✅ Used — click to undo':'✓ I Used This')+'</button><div class="sg-react"><button onclick="openFB('+d.fbi+')" class="sg-fb-btn">💬 Feedback</button></div></div></div></div>';
   var overlay=document.createElement('div');
   overlay.id='stemOverlay';
   overlay.className='stem-overlay';
