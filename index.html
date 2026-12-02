@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Wesley Digital Learning Assistant</title>
-<script>window.APP_VERSION='2026-11-30-2';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
+<script>window.APP_VERSION='2026-12-02-1';</script>  <!-- bump on every deploy so open tabs auto-refresh -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpolygon points='19,3 10,17 15,17 13,29 22,15 17,15' fill='%23CDEB45'/%3E%3Ccircle cx='6' cy='6' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='26' r='2' fill='%23CDEB45' opacity='0.5'/%3E%3Ccircle cx='26' cy='6' r='1.5' fill='%237ED957' opacity='0.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,13 +90,20 @@ button.c5-crumb:hover{color:#FFF;text-decoration:underline;text-underline-offset
 .c5-view-head{margin:6px 0 22px}
 .sec-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,42px);font-weight:700;margin-top:12px;letter-spacing:-.03em;color:#FFF;line-height:1.08}
 
-.yg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.yc{background:#13161B;border-radius:18px;padding:18px;min-height:132px;cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .16s,background .16s;border:1px solid #262C36;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
-.yc:hover{border-color:var(--yc,var(--ac));background:#181C23;transform:translateY(-2px)}
-.yc-dot{width:12px;height:12px;border-radius:50%;margin-bottom:10px}
-.yc h3{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:#F3F5F7}
-.yc .cn{font-size:13px;color:var(--mt);margin-top:6px}
-.yc-cue{margin-top:auto;padding-top:10px;font-size:12px;font-weight:700;color:var(--ac)}
+.yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.yg{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:520px){.yg{grid-template-columns:1fr}}
+.yc{background:#13161B;border-radius:20px;padding:22px 24px;min-height:148px;cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .16s,background .16s,box-shadow .16s;border:1px solid #262C36;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:stretch}
+.yc::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--yc,var(--ac));opacity:.85;transition:opacity .16s}
+.yc:hover,.yc:focus-visible{border-color:var(--yc,var(--ac));background:#181C23;transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.yc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.yc-stage{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8E99A8}
+.yc-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.yc-count{font-size:12px;font-weight:700;color:#CBD2DC;background:#1A1F28;border:1px solid #2A313D;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.yc h3{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.18;color:#F3F5F7}
+.yc .cn{font-size:13px;color:var(--mt);margin-top:4px}
+.yc-cue{margin-top:auto;padding-top:16px;font-size:13px;font-weight:700;color:var(--ac);display:inline-flex;align-items:center;gap:6px;transition:transform .16s}
+.yc:hover .yc-cue,.yc:focus-visible .yc-cue{transform:translateX(3px)}
 
 .c5-unit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
 .uc{background:#13161B;border:1px solid #262C36;border-radius:18px;padding:20px;cursor:pointer;transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .18s,background .18s;position:relative;overflow:hidden;color:#F3F5F7}
@@ -936,7 +943,7 @@ var AI_HOOK_TEST_="https://script.google.com/macros/s/AKfycbwIbXeHVGcmkTcu2-k3e5
   window.fetch=function(input,init){if(typeof input==='string'&&input.indexOf(AI_HOOK)===0)input=AI_HOOK_TEST_+input.slice(AI_HOOK.length);return realFetch(input,init);};
   if(document.body){var b=document.createElement('div');b.textContent='TEST backend';b.setAttribute('role','status');b.style.cssText='position:fixed;bottom:10px;right:10px;z-index:100001;background:#F5A623;color:#111;font-weight:800;font-size:12px;padding:6px 10px;border-radius:8px';document.body.appendChild(b);}
 }catch(e){}})();
-const BK="https://outlook.office365.com/book/DigitalLearningPractice@WesleyCollegeMelbourne.onmicrosoft.com/?ismsaljsauthenabled=true";
+const BK="https://bookings.cloud.microsoft/book/DigitalLearningPractice@WesleyCollegeMelbourne.onmicrosoft.com/?ismsaljsauthenabled=true";
 const ADMIN_URL="https://wesdlpteam.github.io/digital-learning-assistant-v2/DLA_Studio.html"; // Admin shortcut to the live DLA Studio.
 const TU={
 "Book Creator":"https://bookcreator.com",
@@ -2394,8 +2401,8 @@ h+='</div></section>';
 
 else if(v==="campus"){
 h+='<header class="c5-view-head"><span class="pill-chip" style="background:'+CC[ca]+';color:'+CTX[ca]+'">'+escapeHtml(CN[ca])+'</span><h2 class="sec-title">Choose a year level.</h2></header><div class="yg">';
-for(const y of YO){const us=gu(ca,y);if(!us.length)continue;const c=YC[y];
-h+='<div class="yc" role="button" tabindex="0" onclick="nv(\'yl\',\''+y+'\')" data-color="'+c+'" style="--yc:'+c+'"><div class="yc-dot" style="background:'+c+'"></div><h3>'+escapeHtml(y)+'</h3><div class="cn">'+us.length+' units</div><div class="yc-cue">Explore units &rarr;</div></div>';}
+for(const y of YO){const us=gu(ca,y);if(!us.length)continue;const c=YC[y];const stg=y.indexOf('Kinder')!==-1?'Early Childhood':'Junior School';
+h+='<div class="yc" role="button" tabindex="0" onclick="nv(\'yl\',\''+y+'\')" data-color="'+c+'" style="--yc:'+c+'"><div class="yc-top"><span class="yc-stage"><span class="yc-dot" style="background:'+c+'"></span>'+stg+'</span><span class="yc-count">'+us.length+' '+(us.length===1?'unit':'units')+'</span></div><h3>'+escapeHtml(y)+'</h3><div class="yc-cue">Explore units &rarr;</div></div>';}
 h+='</div>';}
 
 else if(v==="units"){
