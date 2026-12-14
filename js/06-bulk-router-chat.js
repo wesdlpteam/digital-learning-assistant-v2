@@ -276,8 +276,20 @@ function approvedToolsForYear_(yv){
   return approved.filter(name => { const r = toolAgeRangeFor(name); return !r || (yv >= r.min && yv <= r.max); });
 }
 
-function isStemCard_(s, slotIdx){
-  return Boolean((s && s.stem === true) || slotIdx === 5);
+// The 2027 export flags STEM, including when an older project follows it.
+// A legacy set of six can use position only if it has no explicit flag.
+function isStemCard_(s, slotIdx, list){
+  return s?.stem===true || (Number(slotIdx)===5 && list?.length===6 && !list.some(x=>x?.stem===true));
+}
+function stemSlot_(entry,index){
+  const list=getSugs(entry);
+  return isStemCard_(list[index],index,list);
+}
+function archivedBuild_(list,index){
+  return typeof DlaPractice!=='undefined' && DlaPractice.olderBuild({s:list},Number(index));
+}
+function protectProject_(list,index){
+  return !list?.[index] || isStemCard_(list[index],index,list) || archivedBuild_(list,index);
 }
 
 function expectedMinSugs_(entry, realSugs){
@@ -291,7 +303,7 @@ function getIssues(){
   const incomplete=[], banned=[], duplicates=[], offWhitelist=[], missingPlanner=[], ageMismatch=[], toolMismatch=[], quoteCorrupt=[];
   DATA.forEach((e,idx)=>{
     const sugs=getSugs(e);
-    const realSugs=sugs.filter(isRealSug);
+    const realSugs=sugs.filter((s,i)=>!archivedBuild_(sugs,i)&&isRealSug(s));
     const minExpected = expectedMinSugs_(e, realSugs);
     if(realSugs.length < minExpected) incomplete.push({e,idx,type:'incomplete',detail:`${realSugs.length}/${minExpected} — no planner uploaded`});
 
@@ -307,7 +319,7 @@ function getIssues(){
     sugs.forEach((s, slotIdx)=>{
       if(!s || !isRealSug(s)) return;
       // STEM Design Cycle card titles are activity names, not tech tools — skip banned-tool match.
-      if(isStemCard_(s, slotIdx)) return;
+      if(protectProject_(sugs,slotIdx)) return;
       const tool = sugTool(s);
       // 2026-05-26: Dropped the description-side banned scan. Short banned
       // aliases ('teams', 'flip', 'sway') were substring-matching common
@@ -336,9 +348,9 @@ function getIssues(){
     const seen=new Set();
     tools.forEach(t=>{ if(seen.has(t)) duplicates.push({e,idx,type:'duplicate',detail:`"${sugTool(realSugs[tools.indexOf(t)])}" appears twice`}); seen.add(t); });
 
-    realSugs.forEach((s, slotIdx)=>{
+    sugs.forEach((s, slotIdx)=>{
       // STEM Design Cycle card is exempt from whitelist + age checks
-      if(isStemCard_(s, slotIdx)) return;
+      if(!isRealSug(s)||protectProject_(sugs,slotIdx)) return;
       const t=sugTool(s);
       if(t && dashboardBannedToolMatch_(t)) return;
       if(t&&!isWhitelisted(t))
@@ -1248,10 +1260,9 @@ function buildSugRow(sug, entryIdx, sugIdx){
   const entrySugs = (typeof DATA !== 'undefined' && DATA[entryIdx] && Array.isArray(DATA[entryIdx].s)) ? DATA[entryIdx].s : [];
   const hasExplicitStem = entrySugs.some(x => x && x.stem === true);
   const isStem = !!(sug && sug.stem === true) || (!hasExplicitStem && entrySugs.length === 6 && sugIdx === 5);
-  const linkLabel = (sug && sug.ref) ? String(sug.ref) : 'View lesson';
-  const linkHtml = url
-    ? `<a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--lime);text-decoration:none;font-weight:700;margin-top:8px;padding:3px 9px;border:1px solid var(--lime);border-radius:6px">↗ ${esc(linkLabel)}</a>`
-    : '';
+  const label=typeof sug?.ref==='string'&&sug.ref.trim()||'View lesson';
+  const links=typeof DlaPractice!=='undefined' ? DlaPractice.resources({...sug,url:rawUrl}) : url?[{url,label}]:[];
+  const linkHtml=links.map(ref=>'<a class="pr-lesson-link" href="'+esc(ref.url)+'" target="_blank" rel="noopener noreferrer">↗ '+esc(ref.label)+'</a>').join('');
   const whyHtml = (sug && typeof sug.why === 'string' && sug.why.trim())
     ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--border);font-size:12px;color:var(--dim);line-height:1.45"><strong style="color:var(--text)">Why this earns screen time:</strong> ${esc(sug.why.trim())}</div>`
     : '';
@@ -1260,6 +1271,9 @@ function buildSugRow(sug, entryIdx, sugIdx){
   const diffHtml = (diffSupport || diffStretch)
     ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.22);font-size:12px;color:var(--dim);line-height:1.45;display:grid;gap:4px">${diffSupport ? `<div><strong style="color:#7dd3fc">Support:</strong> ${esc(diffSupport)}</div>` : ''}${diffStretch ? `<div><strong style="color:#bef264">Stretch:</strong> ${esc(diffStretch)}</div>` : ''}</div>`
     : '';
+  if(typeof DlaPractice!=='undefined'&&DlaPractice.olderBuild({s:entrySugs},sugIdx)){
+    return '<details class="sug" id="'+uid+'"><summary>Older build · Hidden from teachers · '+esc(tool)+'</summary><div class="sug-desc">'+linkify(desc)+'</div></details>';
+  }
   const stemBadge = isStem
     ? `<span style="font-size:9px;font-weight:800;padding:3px 10px;border-radius:99px;background:#4361ee;color:#fff;letter-spacing:.8px;text-transform:uppercase;flex-shrink:0">🔬 STEM Design Cycle</span>`
     : '';
@@ -1330,7 +1344,7 @@ function regenToolPriorityScore_(tool, entry, freq, isStem){
 
 function getRegenerateCandidateTools_(entry, currentSug, sugIdx, freq){
   const currentTool = sugTool(currentSug);
-  const isStem = sugIdx === 5;
+  const isStem = stemSlot_(entry,sugIdx);
   const podcastAllowed = regenAllowsPodcastTool_(entry, currentSug);
   const usedKeys = new Set(getSugs(entry).map(s => toolKey(sugTool(s))).filter(Boolean));
   usedKeys.delete(toolKey(currentTool));
@@ -1519,7 +1533,7 @@ function openFeedbackChat(uid, entryIdx, sugIdx){
   const sugEl = document.getElementById(uid);
   if(!sugEl) return;
 
-  const isStem = sugIdx === 5;
+  const isStem = stemSlot_(entry,sugIdx);
   const ciChip = entry.ci ? `<span class="fb-ci-chip" title="${esc(entry.ci)}">💡 ${esc(entry.ci)}</span>` : '';
 
   // Quick-action chips — most common edit intents, one tap to fire
@@ -1587,7 +1601,7 @@ async function applySugFeedbackDirect(uid, entryIdx, sugIdx){
   const entry = DATA[entryIdx];
   const sug = getSugs(entry)[sugIdx];
   const others = getSugs(entry).filter((_,i)=>i!==sugIdx).map(s=>sugTool(s)).join(', ');
-  const isStem = sugIdx === 5;
+  const isStem = stemSlot_(entry,sugIdx);
   const currentTool = sugTool(sug);
   const currentDesc = sugDesc(sug);
   // 2026-05-18: Detect whether the slot being regenerated is an App Smash
@@ -1664,7 +1678,7 @@ async function applySugFeedbackDirect(uid, entryIdx, sugIdx){
     .map(([t,c])=>`${t} (${c}x)`);
 
   const stemInstruction = isStem ? `
-NOTE: This is suggestion #6 — the STEM Design Cycle slot. Every proposal must frame a hands-on Empathise → Define → Ideate → Prototype → Test activity using an age-appropriate maker/robotics tool.` : '';
+NOTE: This is the STEM Design Cycle slot. Keep a short project title in t. Every proposal must frame a hands-on Empathise → Define → Ideate → Prototype → Test activity using an age-appropriate maker/robotics tool.` : '';
 
   // Lines of inquiry — useful for CURRICULUM_TIE intent
   const loiBlock = entry.lo ? `\nLines of Inquiry: ${entry.lo}` : '';
@@ -1931,7 +1945,11 @@ function confirmSugFeedback(entryIdx, sugIdx, uid, choiceIdx){
   }
   const sugs = [...getSugs(DATA[entryIdx])];
   const prevSlot = sugs[sugIdx] && typeof sugs[sugIdx] === 'object' ? sugs[sugIdx] : {};
-  sugs[sugIdx] = cleanSuggestionObject_(Object.assign(prevSlot.stem ? { stem: true } : {}, newSug, { t: newSug.t, d: newSug.d }));
+  if(archivedBuild_(sugs,sugIdx))return;
+  const revised=reviseActivity_(prevSlot,newSug.t,newSug.d,newSug.url||newSug.lessonUrl);
+  const updated=Object.assign(revised,newSug);
+  if(prevSlot.stem)updated.stem=true;else delete updated.stem;
+  sugs[sugIdx] = cleanSuggestionObject_(updated);
   recordChange(entryIdx, getSugs(DATA[entryIdx]), sugs);
   DATA[entryIdx].s = sugs;
   DATA[entryIdx].audited = true;
@@ -1945,7 +1963,10 @@ function confirmSugFeedback(entryIdx, sugIdx, uid, choiceIdx){
   if(sugEl){
     const newRow = document.createElement('div');
     newRow.innerHTML = buildSugRow(sugs[sugIdx], entryIdx, sugIdx);
-    sugEl.replaceWith(newRow.firstElementChild);
+    // A STEM row also emits a decorative divider before the card. Keep the
+    // divider already on screen and replace only the matching suggestion.
+    const replacement = newRow.querySelector('.sug');
+    if(replacement && replacement.id === sugEl.id) sugEl.replaceWith(replacement);
   }
 }
 
@@ -2146,6 +2167,10 @@ function normSug(s){
   if(s.lessonUrl) out.lessonUrl = s.lessonUrl;
   if(Array.isArray(s.urls) && s.urls.length) out.urls = s.urls.slice();
   if(typeof s.ref === 'string' && s.ref.trim()) out.ref = s.ref.trim();
+  if(Array.isArray(s.ref)) out.ref = s.ref.filter(r=>r&&typeof r.url==='string').map(r=>({label:String(r.label||'').trim(),url:r.url.trim()}));
+  if(s.classTip?.approved===true&&typeof s.classTip.text==='string'&&typeof s.classTip.version==='string'){
+    out.classTip={approved:true,version:s.classTip.version,text:s.classTip.text};
+  }
   return out;
 }
 

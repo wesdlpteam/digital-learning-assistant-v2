@@ -971,7 +971,7 @@ function renderFeedbackList(m){
         <span style="font-size:11px;color:var(--dim);margin-left:auto">${esc(fmtDay_(f.ts))}</span>
       </div>
       <div style="font-size:11px;color:#9B8BFF;margin-bottom:4px">${esc(f.tool)}${f.phase ? ' · ' + esc(f.phase) : ''}</div>
-      <div style="font-size:13px;color:var(--text);line-height:1.5">${esc(f.text)}</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.5">${esc(typeof DlaPracticeStudio!=="undefined"?DlaPracticeStudio.feedbackText(f.text):f.text)}</div>
     </div>`).join('');
 }
 

@@ -1,6 +1,23 @@
 // ===== Safe saving helpers (2026-10-11) =====
 // Runs the functions it is given one at a time, in the order they were requested.
 // A failure in one run is passed to its own caller only; the next run still goes.
+function reviseActivity_(current,t,d,url){
+  const prev=current&&typeof current==='object'?current:{};
+  const name=String(prev.t||prev.tool||prev.technology||prev.name||'').trim();
+  const same=name.toLowerCase()===t.trim().toLowerCase();
+  const next=Object.assign({},same?prev:{},prev.stem?{stem:true}:{},{t,d});
+  if(url){
+    const old=prev.url||prev.lessonUrl;
+    // Only remove labels that explicitly pointed at a superseded resource.
+    if(same&&old&&old!==url){
+      if(Array.isArray(prev.ref))next.ref=prev.ref.filter(ref=>ref?.url!==old);
+      else delete next.ref;
+      if(prev.lessonUrl===old)delete next.lessonUrl;
+    }
+    next.url=url;
+  }
+  return next;
+}
 function createSerialQueue_(){
   let tail = Promise.resolve();
   function run(fn){
@@ -820,11 +837,11 @@ function clearSession(){
 
 /* ===== DLA hotfix: audit section consistency patch =====
    Makes counts, drilldowns, campus view and year view use the same tool-indexing logic.
-   Fixes the Lego Spike Prime issue where the headline count excluded STEM slot #6 but the drilldown included it. */
+   Fixes the Lego Spike Prime issue where the headline count excluded STEM but the drilldown included it. */
 (function(){
   var AUDIT_INCLUDE_STEM_LOCAL = false;
 
-  function auditIsStemSlot_(slotIdx){ return Number(slotIdx) === 5; }
+  function auditIsStemSlot_(entry,slotIdx){ return stemSlot_(entry,slotIdx); }
   function auditIsAuditedEntry_(entry){ return !!entry && entry.audited !== false; }
   function auditRawTool_(suggestion){
     var t = (typeof sugTool === 'function') ? sugTool(suggestion) : (suggestion && suggestion.t);
@@ -859,7 +876,7 @@ function clearSession(){
       var dataIdx = (DATA || []).indexOf(entry);
       var entryIdx = dataIdx >= 0 ? dataIdx : sourceIdx;
       getSugs(entry).forEach(function(suggestion, slotIdx){
-        if(!includeStem && auditIsStemSlot_(slotIdx)) return;
+        if(archivedBuild_(getSugs(entry),slotIdx)||(!includeStem && auditIsStemSlot_(entry,slotIdx))) return;
         var raw = auditRawTool_(suggestion);
         if(!raw) return;
         auditToolParts_(raw).forEach(function(tool){
@@ -894,7 +911,8 @@ function clearSession(){
       if(!auditIsAuditedEntry_(entry)) return;
       getSugs(entry).forEach(function(suggestion, slotIdx){
         if(!auditRawTool_(suggestion)) return;
-        if(auditIsStemSlot_(slotIdx)) stemSuggestionTotal++;
+        if(archivedBuild_(getSugs(entry),slotIdx))return;
+        if(auditIsStemSlot_(entry,slotIdx)) stemSuggestionTotal++;
         else coreSuggestionTotal++;
       });
     });
@@ -934,12 +952,12 @@ function clearSession(){
     var coreActive = !AUDIT_INCLUDE_STEM_LOCAL;
     var stemActive = AUDIT_INCLUDE_STEM_LOCAL;
     var scopeText = AUDIT_INCLUDE_STEM_LOCAL
-      ? 'Including STEM slot #6 · ' + stats.total + ' counted tool occurrence' + (stats.total !== 1 ? 's' : '')
-      : 'Core suggestions only, slots 1–5 · ' + stats.total + ' counted tool occurrence' + (stats.total !== 1 ? 's' : '');
+      ? 'Including STEM · ' + stats.total + ' counted tool occurrence' + (stats.total !== 1 ? 's' : '')
+      : 'Tool suggestions only · ' + stats.total + ' counted tool occurrence' + (stats.total !== 1 ? 's' : '');
     return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:10px">'
       + '<span style="font-size:12px;color:var(--dim);font-weight:700">Audit scope:</span>'
-      + '<button class="btn-sm" onclick="setAuditStemScope(false)" style="' + (coreActive ? 'background:var(--lime);color:#111;border-color:var(--lime)' : '') + '">Core slots 1–5</button>'
-      + '<button class="btn-sm" onclick="setAuditStemScope(true)" style="' + (stemActive ? 'background:var(--lime);color:#111;border-color:var(--lime)' : '') + '">Include STEM slot 6</button>'
+      + '<button class="btn-sm" onclick="setAuditStemScope(false)" style="' + (coreActive ? 'background:var(--lime);color:#111;border-color:var(--lime)' : '') + '">Tool suggestions</button>'
+      + '<button class="btn-sm" onclick="setAuditStemScope(true)" style="' + (stemActive ? 'background:var(--lime);color:#111;border-color:var(--lime)' : '') + '">Include STEM</button>'
       + '<span style="font-size:12px;color:var(--dim);margin-left:auto">' + esc(scopeText) + '</span>'
       + '</div>';
   }
@@ -1005,7 +1023,7 @@ function clearSession(){
         dd.style.cssText = 'display:none;margin-top:10px;padding:8px;background:var(--card2);border-radius:8px;border:1px solid var(--border)';
         (stats.toolRows[name] || []).forEach(function(rowData){
           var entry = rowData.entry;
-          var slotLabel = auditIsStemSlot_(rowData.slotIdx) ? 'Slot 6 · STEM' : 'Slot ' + (rowData.slotIdx + 1);
+          var slotLabel = auditIsStemSlot_(rowData.entry,rowData.slotIdx) ? 'STEM challenge' : 'Slot ' + (rowData.slotIdx + 1);
           var rawNote = rowData.rawTool && normaliseToolName(rowData.rawTool) !== name
             ? '<span style="font-size:10px;color:var(--dim);margin-left:6px">from ' + esc(rowData.rawTool) + '</span>'
             : '';
@@ -1013,7 +1031,7 @@ function clearSession(){
           row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-radius:6px;font-size:12px';
           row.innerHTML = '<span style="color:var(--dim);width:100px;flex-shrink:0">' + esc(entry.ca) + '</span>'
             + '<span style="color:var(--gold);font-weight:600;width:62px;flex-shrink:0">' + esc(entry.yl) + '</span>'
-            + '<span style="font-size:10px;color:' + (auditIsStemSlot_(rowData.slotIdx) ? '#60B8F0' : 'var(--dim)') + ';font-weight:800;width:86px;flex-shrink:0">' + slotLabel + '</span>'
+            + '<span style="font-size:10px;color:' + (auditIsStemSlot_(rowData.entry,rowData.slotIdx) ? '#60B8F0' : 'var(--dim)') + ';font-weight:800;width:86px;flex-shrink:0">' + slotLabel + '</span>'
             + '<span style="flex:1">' + esc(entry.th) + rawNote + '</span>'
             + '<span style="color:var(--dim)">\u203a</span>';
           row.onmouseover = function(){ row.style.background = 'var(--card)'; };
@@ -2303,16 +2321,10 @@ function clearSession(){
           }
           const currentSugs = (typeof getSugs === 'function') ? getSugs(DATA[entryIdx]) : (Array.isArray(DATA[entryIdx].s) ? DATA[entryIdx].s : []);
           if(!Array.isArray(DATA[entryIdx].s)){
-            DATA[entryIdx].s = currentSugs.map(function(s){
-              const tool = (typeof sugTool === 'function') ? sugTool(s) : (s && (s.t || s.tool || s.technology || s.name) || '');
-              const desc = (typeof sugDesc === 'function') ? sugDesc(s) : (s && (s.d || s.desc || s.description || s.integration_idea || s.activity) || '');
-              const item = {t:tool, d:desc};
-              if(s && (s.url || s.lessonUrl)) item.url = s.url || s.lessonUrl;
-              return item;
-            });
+            DATA[entryIdx].s = currentSugs.map(function(s){return Object.assign({},s);});
           }
-          if(sugIdx < 0 || sugIdx >= DATA[entryIdx].s.length){ skippedInvalid++; continue; }
-          DATA[entryIdx].s[sugIdx] = url ? {t:t, d:d, url:url} : {t:t, d:d};
+          if(!Number.isInteger(sugIdx)||sugIdx < 0 || sugIdx >= DATA[entryIdx].s.length){ skippedInvalid++; continue; }
+          DATA[entryIdx].s[sugIdx] = reviseActivity_(DATA[entryIdx].s[sugIdx],t,d,url);
           DATA[entryIdx].audited = true;
           applied++;
           changedIdxs.add(entryIdx);
@@ -3169,7 +3181,8 @@ function clearSession(){
     if(out.description != null) out.description = desc;
     if(out.integration_idea != null) out.integration_idea = desc;
     if(out.activity != null) out.activity = desc;
-    if(out.url != null) out.url = dqText_(out.url);
+    // URLs are case-sensitive data, not sentences. Preserve paths and query strings.
+    if(out.url != null) out.url = String(out.url).trim().replace(/^https?:/i,m=>m.toLowerCase());
     return out;
   }
 

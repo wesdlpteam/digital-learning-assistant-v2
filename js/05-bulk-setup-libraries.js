@@ -27,6 +27,8 @@ function initBulkTools(){
 // check, banned-phrase list). Update both copies together.
 const SUGGESTION_STYLE = `DESCRIPTION QUALITY RULES (CRITICAL — read these before writing ANY suggestion):
 
+DEVICE ACCESS: Use the exact approved tool name as the title of a technology idea. Reserve project titles for STEM builds. Never claim that every app is already installed. Access depends on campus and year level. Follow the DLA access label. Book Creator uses its website via the Comp Portal web shortcut. Prepare the site in advance. Do not ask students to buy an app or create a personal account.
+
 INNOVATION FIRST: The most innovative, unexpected, and out-of-the-box suggestion must always come first (slot 0). Teachers see the top suggestion first — lead with something that makes them think "I want to try that!" Save the more familiar tools (Seesaw, Canva, Book Creator) for later slots.
 
 WRITING STYLE — every suggestion must be about 6 short, plain, practical sentences (target 500-800 characters total) that paint a clear classroom picture matching the depth of a strong Inspire All / app-smash description. Never shorten to 2-3 sentences regardless of tool category — Minecraft, Micro:bit, Adobe Express verified-library suggestions are held to the same ~6-sentence standard as every other tool. The sentences below cover the minimum content; expand naturally with concrete examples, pedagogical arc and unit-specific anchoring to hit the ~6-sentence target:
@@ -1233,14 +1235,14 @@ function shouldCheckOpenerDupForFix_(currentSugs, parsed, replacedSlotIndexes){
   return before !== after;
 }
 
-// Mirrors the dashboard age check: slot 6 is the STEM Design Cycle activity
+// Mirrors the dashboard age check: the STEM Design Cycle activity has a project
 // name, and every other labelled tool with a configured range must fit.
 function ageMismatchToolsInSuggestions_(sugs, yearLabel){
   const yv = yearLevelValueFromLabel(yearLabel);
   if(yv === null || !Array.isArray(sugs)) return [];
   return sugs
     .map((s,i)=>({i, tool:String(sugTool(s) || '').trim(), range:toolAgeRangeFor(sugTool(s))}))
-    .filter(x=>x.i !== 5 && x.tool && x.range && (yv < x.range.min || yv > x.range.max));
+    .filter(x=>!protectProject_(sugs,x.i) && x.tool && x.range && (yv < x.range.min || yv > x.range.max));
 }
 
 async function fixAllOfType(type){
@@ -1315,7 +1317,7 @@ async function fixAllOfType(type){
         // Word Clouds ABCya) — so flagged units saved "fixed" but stayed flagged.
         const badTools = currentSugs
           .map((s,i)=>({i, tool:sugTool(s)}))
-          .filter(x => x.i !== 5 && x.tool && (dashboardBannedToolMatch_(x.tool) || !isWhitelisted(x.tool)));
+          .filter(x => !protectProject_(currentSugs,x.i) && x.tool && (dashboardBannedToolMatch_(x.tool) || !isWhitelisted(x.tool)));
         replacedSlotIndexes=badTools.map(x=>x.i);
         const badToolDesc = badTools.length
           ? badTools.map(x=>`#${x.i+1} ${x.tool}`).join('; ')
@@ -1372,11 +1374,11 @@ async function fixAllOfType(type){
         if(openerDup){ lastDupOpener = openerDup; lastFailReason = 'opener-dup'; continue; }
         // Validate the AI's answer against the live whitelist — without this,
         // an off-list "fix" saves fine and the dashboard just re-flags it.
-        // Slot 6 (index 5) is the STEM Design Cycle activity name, exempt from
+        // The STEM Design Cycle activity name is exempt from
         // the whitelist exactly like the dashboard scan in getIssues().
         const offListBack = parsed
           .map((s,i)=>({i, tool:(sugTool(s)||'').trim()}))
-          .filter(x => x.i !== 5 && x.tool && (dashboardBannedToolMatch_(x.tool) || !isWhitelisted(x.tool)));
+          .filter(x => !protectProject_(parsed,x.i) && x.tool && (dashboardBannedToolMatch_(x.tool) || !isWhitelisted(x.tool)));
         if(offListBack.length){
           lastOffTools = offListBack.map(x=>x.tool).join(', ');
           lastFailReason = 'off-list';

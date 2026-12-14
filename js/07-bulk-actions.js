@@ -20,7 +20,7 @@ function bulkInstructionIsDescriptionOnly_(text){
 }
 
 function weakDescriptionTarget_(entry, sug, sugIdx, instruction){
-  if(!entry || !sug || sugIdx === 5) return null;
+  if(!entry || !sug || protectProject_(getSugs(entry),sugIdx)) return null;
   const desc = String(sugDesc(sug) || '').replace(/\s+/g,' ').trim();
   const tool = sugTool(sug);
   if(!tool || !desc) return null;
@@ -272,7 +272,7 @@ async function runBulkDiversifyFlow_(toolName, completeData, prog, lbl, bar){
   const candidates = [];
   completeData.forEach(({ e, i }) => {
     getSugs(e).forEach((sug, si) => {
-      if(si === 5) return;
+      if(protectProject_(getSugs(e),si)) return;
       if(!isRealSug(sug)) return;
       if(bulkSuggestionUsesTool_(sug, toolName)){
         candidates.push({ entryIdx: i, entry: e, sugIdx: si, sug });
@@ -621,7 +621,7 @@ async function runBulkToolReplacementFlow_(enrichedInstruction, completeData, pr
     if(targetYears.length && !targetYears.includes(e.yl)){ skippedYear++; return; }
     getSugs(e).forEach((sug, sugIdx) => {
       if(!bulkSuggestionUsesTool_(sug, targetTool)) return;
-      if(Number(sugIdx) === 5){ skippedStem++; return; }
+      if(protectProject_(getSugs(e),sugIdx)){ skippedStem++; return; }
       targets.push({entryIdx:i, sugIdx});
     });
   });
@@ -677,7 +677,7 @@ async function runBulkToolReplacementFlow_(enrichedInstruction, completeData, pr
   if(changes.length){
     const yearText = targetYears.length ? ` in ${targetYears.join(', ')}` : '';
     const cappedNote = targets.length > selected.length ? `<br><span style="font-size:12px;color:var(--orange)">I found ${targets.length} matching ${targetTool} suggestions${yearText}, but drafted ${selected.length} this run to stay responsive. Apply these, then run again for the rest.</span>` : '';
-    const stemNote = skippedStem ? `<br><span style="font-size:12px;color:var(--purple)">${skippedStem} ${targetTool} match${skippedStem!==1?'es were':' was'} in protected STEM Suggestion 6 and was left unchanged.</span>` : '';
+    const stemNote = skippedStem ? `<br><span style="font-size:12px;color:var(--purple)">${skippedStem} ${targetTool} match${skippedStem!==1?'es were':' was'} in protected STEM activity and was left unchanged.</span>` : '';
     const failNote = failures.length ? `<br><span style="font-size:12px;color:#F5A623">${failures.length} replacement draft${failures.length!==1?'s':''} failed and were skipped.</span>` : '';
     const sample = changes.slice(0,5).map(c => { const e = DATA[c.entryIdx]; const old = getSugs(e)[c.sugIdx] ? sugTool(getSugs(e)[c.sugIdx]) : targetTool; return `• ${esc(e.yl)} ${esc(e.th)} — ${esc(old)} → ${esc(c.t)}`; }).join('<br>');
     bulkChatAddMessage('assistant', `✅ <strong>${changes.length} ${esc(targetTool)} replacement${changes.length!==1?'s':''}</strong> ready for review${yearText}.<br><br><span style="font-size:12px;color:var(--lime)">This targeted flow found the matching slots locally first, so it should not stop at 2 when there are more.</span>${cappedNote}${stemNote}${failNote}<br><br><span style="font-size:12px;color:var(--lime)">Sample:</span><br>${sample}${changes.length>5?'<br>• …':''}`);
@@ -754,7 +754,7 @@ function wiseTopicForEntry_(entry){
 }
 
 function wiseCandidateSlotScore_(entry, sug, sugIdx, instruction){
-  if(!entry || !sug || Number(sugIdx) === 5) return -9999;
+  if(!entry || !sug || protectProject_(getSugs(entry),sugIdx)) return -9999;
   const existingTool = sugTool(sug);
   const existingKey = toolInventoryKey(existingTool);
   if(existingKey === toolInventoryKey('Wise Discussion Chatbots')) return -9999;
@@ -1279,7 +1279,7 @@ The coordinator explicitly named the tool "${namedOpportunityTool}". This is alr
 ${namedToolAffordance ? '\n' + namedToolAffordance + '\n' : ''}
 - Scan every candidate entry below${targetYears.length ? ` (${targetYears.join(', ')} only)` : ''} and find genuine unit fits.
 - SKIP entries that already contain ${namedOpportunityTool}; the candidate list has already been pre-filtered for this.
-- Replace the weakest non-STEM suggestion slot only: sugIdx 0, 1, 2, 3 or 4. Never target sugIdx 5.
+- Replace only the weakest unlocked digital tool suggestion.
 - DESCRIPTION DEPTH (CRITICAL — match the full depth of every other suggestion; do NOT under-write to 2-3 sentences): write ~6 vivid, practical sentences (target 500-800 characters) following the DESCRIPTION QUALITY RULES in SUGGESTION_STYLE below. Across the ~6 sentences cover: what students DO (concrete verbs), the specific ${namedOpportunityTool} feature/affordance they use (name it — never a black box), the concrete artefact/product they create, the unit-specific anchor (name the actual topic, central idea or a Line of Inquiry — never "this unit" / "the unit focus"), 2-3 concrete topical examples drawn from the planner, and how the work is shared or assessed.
 - If the tool is a familiar creation tool such as Book Creator, Canva, Seesaw or Padlet, treat it as a classroom tool, not as a curated lesson library.
 - ${explicitCount ? `TARGET: The coordinator asked for ${explicitCount}. Aim for at least ${explicitCount} proposals if there are enough genuine matches.` : 'Aim for 6-12 strong proposals if there are enough genuine matches.'}` : '';
@@ -1308,7 +1308,7 @@ The coordinator is asking you to scan the library for places where a specific to
     const sugs = getSugs(e);
     const toolStr = sugs.map((s,si)=>{
       const tool = compactForPrompt(sugTool(s), 70);
-      if(si === 5) return `s${si}🔒STEM:${tool} [protected; do not replace]`;
+      if(protectProject_(sugs,si)) return `s${si}🔒STEM:${tool} [protected; do not replace]`;
       const dLimit = isCuratedLibraryRun ? Math.max(descLimit, 140) : descLimit;
       const desc = dLimit > 0 ? compactForPrompt(sugDesc(s), dLimit) : '';
       return `s${si}:${tool}${desc ? ' — '+desc : ''}`;
@@ -1370,13 +1370,8 @@ DESCRIPTION-AWARE EDITING:
 - When replacing a weak suggestion, use the current description to decide why that slot is weak; do not choose randomly.
 
 PROTECTED SLOT — STEM DESIGN CYCLE (HARD RULE — ABSOLUTE, NO EXCEPTIONS):
-- Suggestion 6 (stored in code as sugIdx:5) is the STEM Design Cycle activity. It is PROTECTED.
-- You MUST NEVER propose any change with "sugIdx":5. EVER.
-- In the entry data below, Suggestion 6 is marked with 🔒STEM — that lock symbol means "do not touch under any circumstance".
-- Even if slot 5 looks like a perfect fit for the requested tool, you MUST target a different slot (0, 1, 2, 3, or 4) instead.
-- If the only good fit in an entry is slot 5, SKIP that entry entirely — do NOT propose a change to slot 5.
-- Any proposal with "sugIdx":5 will be hard-rejected by the coordinator and counted as a violation.
-- Per entry, you have FIVE eligible slots (s0, s1, s2, s3, s4). Slot 5 is invisible for replacement purposes.
+- Only propose changes to unlocked digital tool slots that exist in the supplied entry.
+- The position of the STEM Design Cycle activity varies. Every project marked 🔒STEM is protected, including archived builds. Skip the entry if no unlocked slot suits the request.
 ${platformSection}${namedToolSection}${opportunitySection}
 TOOL INDEX:
 ${toolIndexStr}
@@ -1392,7 +1387,7 @@ Read the instruction above carefully for any "do NOT" / "don't" / "avoid" / "not
 - If you violate a negative constraint, the coordinator will reject every one of your proposals.
 
 REPLACEMENT STRATEGY — when proposing a change, choose which suggestion slot to replace using this priority:
-0. NEVER select Suggestion 6 (s5🔒STEM / sugIdx:5) — it is permanently off-limits. Only consider slots 0, 1, 2, 3, and 4.
+0. NEVER select any locked project, regardless of its position.
 1. For description-only requests, keep the existing tool and rewrite the description in the same slot.
 2. For specific-tool requests, replace a suggestion that uses the SAME tool family, a weak/generic description, or an overused tool.
 3. Replace one of the TOP 5 most overutilised tools when the new tool is a good curriculum fit.
@@ -1581,19 +1576,19 @@ ${fullContext}`;
       filteredRealism = beforeRealism - changes.length;
       if(filteredRealism > 0){ console.log(`Bulk AI: filtered out ${filteredRealism} unrealistic proposal(s)`); }
 
-      // Sixth filter: PROTECT STEM SUGGESTION 6 (sugIdx:5) — never allow replacement of the Design Cycle slot
+      // Sixth filter: Protect projects — never allow replacement of the Design Cycle slot
       // This is the hard safety net — even if GPT ignores the prompt-level ban, this catches it
       const beforeStemFilter = changes.length;
       changes = changes.filter(c => {
-        if(Number(c.sugIdx) === 5){
-          console.log(`Bulk AI: BLOCKED proposal targeting protected STEM suggestion (Suggestion 6 / sugIdx:5) in entry ${c.entryIdx}: "${c.t}"`);
+        if(!DATA[c.entryIdx] || protectProject_(getSugs(DATA[c.entryIdx]),c.sugIdx)){
+          console.log(`Bulk AI: BLOCKED proposal targeting protected STEM suggestion in entry ${c.entryIdx}: "${c.t}"`);
           return false;
         }
         return true;
       });
       filteredStem = beforeStemFilter - changes.length;
       if(filteredStem > 0){
-        console.log(`Bulk AI: filtered out ${filteredStem} proposal(s) targeting protected STEM suggestion 6 (sugIdx:5)`);
+        console.log(`Bulk AI: filtered out ${filteredStem} proposal(s) targeting protected STEM suggestion`);
       }
     }
 
@@ -1639,7 +1634,7 @@ ${fullContext}`;
       updateReasoningStep(5, 'done');
       setTimeout(hideReasoningSteps, 1200);
       const dupeNote = skippedDupes ? ` (${skippedDupes} duplicate${skippedDupes!==1?'s':''} filtered out)` : '';
-      const stemNote = filteredStem ? ` <span style="color:var(--purple);font-size:11px">· ${filteredStem} STEM Suggestion 6 proposal${filteredStem!==1?'s':''} blocked (Suggestion 6 protected)</span>` : '';
+      const stemNote = filteredStem ? ` <span style="color:var(--purple);font-size:11px">· ${filteredStem} STEM activity proposal${filteredStem!==1?'s':''} blocked (project protected)</span>` : '';
       const filterNote = (rawAiCount > changes.length) ? ` <span style="color:var(--dim);font-size:11px">· the AI proposed ${rawAiCount}, ${rawAiCount - changes.length} removed by safety checks</span>` : '';
       const reasonBits = [];
       if(skippedDupes) reasonBits.push(`${skippedDupes} duplicate${skippedDupes!==1?'s':''}`);
@@ -1688,7 +1683,7 @@ ${fullContext}`;
       const msg = skippedDupes
         ? `All ${skippedDupes} proposal${skippedDupes!==1?'s':''} would have created duplicates${stemBlockNote}. Try a different instruction.`
         : filteredStem > 0
-        ? `GPT proposed ${rawAiCount} changes but all targeted the STEM Design Cycle suggestion (Suggestion 6 / sugIdx:5), which is protected. Try rephrasing — e.g. "replace one of the other 5 suggestions with Micro:bit".`
+        ? `GPT proposed ${rawAiCount} changes but all targeted the STEM Design Cycle suggestion, which is protected. Try rephrasing — e.g. "replace a digital tool suggestion with Micro:bit".`
         : namedOpportunityTool
         ? `I understood the requested tool as ${namedOpportunityTool}, but GPT did not return any usable non-duplicate proposals after filtering. Try "find at least 10 ${namedOpportunityTool} opportunities in ${targetYears.length ? targetYears.join(', ') : 'all year levels'} and replace the weakest non-STEM suggestion".`
         : 'No changes proposed for this instruction. Try rephrasing — for example, name a specific tool or lesson library.';

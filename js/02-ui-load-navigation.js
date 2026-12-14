@@ -617,6 +617,7 @@ function switchTab(tab,btn){
   if(tab==='browse') renderBrowse();
   if((tab==='dashboard'||tab==='browse') && typeof loadUoiProposals==='function') loadUoiProposals();
   if(tab==='audit') renderAudit();
+  if(tab==='practice') DlaPracticeStudio.open();
   if(tab==='live') loadLiveAnalytics();
   if(tab==='shoutouts' && typeof loadShoutouts==='function') loadShoutouts();
   if(tab==='tools'){

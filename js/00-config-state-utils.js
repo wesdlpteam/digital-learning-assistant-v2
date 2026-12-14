@@ -3,7 +3,7 @@ let DATA = [];
 // stamp on the <script src="js/..."> tags in DLA_Studio.html. Bumping the
 // number changes every code file's web address, which forces browsers to
 // download the new code instead of reusing a stale cached copy.
-const APP_VERSION = '5.95';
+const APP_VERSION = '5.96';
 
 // Reliable "get the latest version" action used by the ↻ latest button.
 // Reloads the whole app from the network with a one-off unique address so the
@@ -147,6 +147,7 @@ function withGASToken(payload){
 // "How the World Works"). index.html has always handled line breaks; this is
 // the same rule, shared, so the two surfaces cannot drift apart again.
 function splitLinesOfInquiry(text){
+  if(typeof DlaPractice!=='undefined')return DlaPractice.lines(text);
   return String(text == null ? '' : text)
     .replace(/\u2022/g,'\u2022')
     .split(/\s*(?:;|\u2022|\u00e2\u20ac\u00a2|\?{2,}|\r?\n+)\s*/g)
@@ -236,7 +237,11 @@ function cleanSuggestionObject_(s){
   if(out.url != null) out.url = cleanMinecraftLessonUrl_(out.url);
   if(out.lessonUrl != null) out.lessonUrl = cleanMinecraftLessonUrl_(out.lessonUrl);
   if(out.why != null) out.why = cleanSuggestionText_(out.why);
-  if(out.ref != null) out.ref = cleanSuggestionText_(out.ref);
+  if(Array.isArray(out.ref)){
+    out.ref = out.ref.filter(r=>r && typeof r.url==='string').map(r=>({
+      label:String(r.label||'').trim(),url:cleanMinecraftLessonUrl_(r.url)
+    }));
+  }else if(out.ref != null) out.ref = cleanSuggestionText_(out.ref);
   if(out.diff && typeof out.diff === 'object'){
     out.diff = Object.assign({}, out.diff);
     if(out.diff.support != null) out.diff.support = cleanSuggestionText_(out.diff.support);

@@ -497,9 +497,10 @@ function hasConcreteStudentAction(desc){
 
 function suggestionAuditIssues(entry, sug, sugIdx){
   const issues = [];
+  if(archivedBuild_(getSugs(entry),sugIdx))return issues;
   const tool = sugTool(sug);
   const desc = sugDesc(sug);
-  const isStem = sugIdx === 5;
+  const isStem = stemSlot_(entry,sugIdx);
   const full = `${tool} ${desc}`.toLowerCase();
 
   if(!isRealSug(sug)){
@@ -519,10 +520,10 @@ function suggestionAuditIssues(entry, sug, sugIdx){
   if(isStem){
     const lowerYr = getYearNumber(entry.yl);
     if(lowerYr < 4 && /(codrone|drone|sphero bolt|lego spike prime|tinkercad|3d printer|python)/i.test(full)){
-      issues.push({type:'stem-age', severity:'high', message:'Protected STEM Suggestion 6 uses hardware/software that is too advanced for this year level.'});
+      issues.push({type:'stem-age', severity:'high', message:'Protected STEM activity uses hardware/software that is too advanced for this year level.'});
     }
     if(!/(design cycle|empathise|empathize|define|ideate|prototype|test|iterate|build|construct|make|model|materials|cardboard|recycled|popsticks|clay|maker|makerspace)/i.test(full)){
-      issues.push({type:'stem-realism', severity:'medium', message:'Protected STEM Suggestion 6 should clearly include hands-on making and the design cycle.'});
+      issues.push({type:'stem-realism', severity:'medium', message:'Protected STEM activity should clearly include hands-on making and the design cycle.'});
     }
   } else {
     const realism = checkRealisticToolUse(tool, desc, entry);
@@ -560,7 +561,7 @@ function auditEntrySuggestions(entry, entryIdx){
         th: entry.th,
         tool: sugTool(sug),
         desc: sugDesc(sug),
-        isStem: sugIdx === 5,
+        isStem: isStemCard_(sug,sugIdx,sugs),
         issues
       });
     }
@@ -689,7 +690,7 @@ Theme: ${entry.th}
 Central Idea: ${entry.ci || ''}
 Lines of Inquiry: ${entry.lo || ''}
 Planner summary: ${entry.plannerText || ''}
-Suggestion type: ${isStem ? 'Protected STEM Design Cycle Suggestion 6' : 'Digital learning suggestion'}
+Suggestion type: ${isStem ? 'Protected STEM Design Cycle activity' : 'Digital learning suggestion'}
 
 Original flagged problem:
 ${flagReason || 'May be unrealistic, weakly connected or not age appropriate.'}
@@ -835,12 +836,12 @@ async function buildRealismReplacementChange(result){
   if(!oldSug) throw new Error('Suggestion not found');
   const deterministicFix = buildDeterministicRealismFix_(result);
   if(deterministicFix) return deterministicFix;
-  const isStem = sugIdx === 5;
+  const isStem = stemSlot_(entry,sugIdx);
   const oldTool = sugTool(oldSug);
   const oldDesc = sugDesc(oldSug);
   const otherTools = getSugs(entry).filter((s,i)=>i!==sugIdx && isRealSug(s)).map(s=>sugTool(s)).join(', ');
   const constraints = isStem ? REALISTIC_TOOL_USE_RULES : buildToolConstraints(entry.yl);
-  const prompt = isStem ? `You are replacing protected Suggestion 6, the STEM Design Cycle idea, for this IB PYP unit. This is a manual DLP-approved action, not a bulk edit.
+  const prompt = isStem ? `You are replacing the protected STEM Design Cycle idea for this IB PYP unit. This is a manual DLP-approved action, not a bulk edit.
 Campus: ${entry.ca}
 Year level: ${entry.yl}
 Theme: ${entry.th}
@@ -972,7 +973,7 @@ async function draftRealismReplacement(entryIdx, sugIdx, reason){
   if(!entry) return;
   const oldSug = getSugs(entry)[sugIdx];
   if(!oldSug) return;
-  const isStem = sugIdx === 5;
+  const isStem = stemSlot_(entry,sugIdx);
   const oldTool = sugTool(oldSug);
   const oldDesc = sugDesc(oldSug);
   try{
@@ -991,7 +992,7 @@ async function draftRealismReplacement(entryIdx, sugIdx, reason){
   }
   const otherTools = getSugs(entry).filter((s,i)=>i!==sugIdx && isRealSug(s)).map(s=>sugTool(s)).join(', ');
   const constraints = isStem ? REALISTIC_TOOL_USE_RULES : buildToolConstraints(entry.yl);
-  const prompt = isStem ? `You are replacing protected Suggestion 6, the STEM Design Cycle idea, for this IB PYP unit. This is a manual DLP-approved action, not a bulk edit.
+  const prompt = isStem ? `You are replacing the protected STEM Design Cycle idea for this IB PYP unit. This is a manual DLP-approved action, not a bulk edit.
 Campus: ${entry.ca}
 Year level: ${entry.yl}
 Theme: ${entry.th}

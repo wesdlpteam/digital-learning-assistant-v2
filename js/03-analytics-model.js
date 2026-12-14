@@ -416,11 +416,29 @@ function amSteps(model) {
   };
 }
 
-// "Going to try" clicks at least minAgeDays old with no "used" click of the
-// same campus, year, theme, tool and phase.
+// Pair each plan once with a later report for the same team and activity.
+// Anonymous activity cannot show whether these were from the same teacher.
+function amPlanPairs(model){
+  var end=+model.now;
+  var valid=function(e){return e.ts && Number.isFinite(+e.ts) && +e.ts<=end;};
+  var byTime=function(a,b){return +a.ts - +b.ts;};
+  var plans=model.intents.filter(valid).sort(byTime);
+  var reports=model.used.filter(valid).sort(byTime);
+  var groups=new Map(),pairs=new Map();
+  for(var event of reports){
+    if(!groups.has(event.sig))groups.set(event.sig,[]);
+    groups.get(event.sig).push(event);
+  }
+  for(var plan of plans){
+    var queue=groups.get(plan.sig);
+    if(!queue)continue;
+    while(queue.length && +queue[0].ts < +plan.ts)queue.shift();
+    if(queue.length)pairs.set(plan,queue.shift());
+  }
+  return pairs;
+}
 function amOpenIntents(model, minAgeDays) {
   var cutoff = model.now.getTime() - (minAgeDays == null ? 7 : minAgeDays) * AM_DAY_MS;
-  var usedSigs = Object.create(null);
-  model.used.forEach(function (e) { usedSigs[e.sig] = true; });
-  return model.intents.filter(function (e) { return e.ts && e.ts.getTime() <= cutoff && !usedSigs[e.sig]; });
+  var paired=amPlanPairs(model);
+  return model.intents.filter(function(e){return e.ts && +e.ts<=cutoff && !paired.has(e);});
 }
