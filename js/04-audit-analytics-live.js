@@ -822,7 +822,9 @@ function renderInteractionsCard(m){
   const counts = {};
   rows.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
   const ai = (counts['tech_picker_generate'] || 0) + (counts['tech_picker_regen'] || 0) + (counts['tech_picker_custom'] || 0);
-  const LABELS = [
+  // Keep these labels in sync with trackInteraction calls and the collector allowlist.
+  // Panel opens are actions only. The three picker generations above are billed.
+  const INTERACTION_LABELS = [
     ['tech_picker_open', '🔧 Tool picker opened'],
     ['tech_picker_generate', '✨ AI idea generated from picker'],
     ['tech_picker_regen', '↻ AI idea regenerated'],
@@ -831,10 +833,17 @@ function renderInteractionsCard(m){
     ['copilot_open', '🤖 "How do I teach this?" opened'],
     ['stem_reveal', '🔬 STEM activity revealed'],
     ['feedback_open', '💬 Feedback box opened'],
-    ['uoi_submit', '📝 Unit details proposed']
+    ['uoi_submit', '📝 Unit details proposed'],
+    ['why_screen_open', '🖥️ "Why this earns screen time" opened'],
+    ['diff_open', '↔️ Differentiation opened'],
+    ['planner_fit_open', '📋 "See in planner" opened'],
+    ['idea_match', '🔎 "Find an idea" opened'],
+    ['prepare_lesson', '📚 Lesson prep opened'],
+    ['open_saved', '🔖 "My saved ideas" opened'],
+    ['continue_unit', '▶️ Previous unit resumed']
   ];
-  const max = Math.max(1, ...LABELS.map(([k]) => counts[k] || 0));
-  const items = LABELS.map(([k, label]) => {
+  const max = Math.max(1, ...INTERACTION_LABELS.map(([k]) => counts[k] || 0));
+  const items = INTERACTION_LABELS.map(([k, label]) => {
     const n = counts[k] || 0;
     return '<div style="display:flex;align-items:center;gap:10px;margin:5px 0;flex-wrap:wrap">'
       + '<div style="flex:0 1 250px;min-width:180px;font-size:12.5px;color:#ccc">' + label + '</div>'
