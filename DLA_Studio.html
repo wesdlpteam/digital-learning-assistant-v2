@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect width='32' height='32' rx='8' fill='none' stroke='%23D4A017' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23D4A017' text-anchor='middle' letter-spacing='-1'%3EW%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23C5E84A'/%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<link rel="stylesheet" href="css/studio.css?v=5.97">
-<link rel="stylesheet" href="css/practice.css?v=5.97">
+<link rel="stylesheet" href="css/studio.css?v=5.98">
+<link rel="stylesheet" href="css/practice.css?v=5.98">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -484,7 +484,7 @@
         <div id="live-dot" style="width:9px;height:9px;border-radius:50%;background:var(--lime);margin-left:4px"></div>
         <button class="btn-sm" id="btn-refresh-live" onclick="loadLiveAnalytics()" style="margin-left:auto">↻ Refresh</button>
       </div>
-      <div class="page-sub" id="live-last-updated">Loading from Google Sheets…</div>
+      <div class="page-sub" id="live-last-updated" role="status">Loading from Google Sheets…</div>
 
       <div id="live-loading" style="text-align:center;padding:60px;color:var(--dim)">
         <div style="font-size:32px;margin-bottom:12px">◉</div>
@@ -504,21 +504,29 @@
         <!-- ===================== OVERVIEW ===================== -->
         <div class="analytics-subpanel" data-subpanel="overview" style="display:block">
 
+          <div class="analytics-intro"><strong>Last 4 weeks</strong><span>One visit covers a single session. A team is a campus and year level.</span></div>
+          <div id="live-kpi-strip" class="kpi-strip"></div>
+          <details id="live-weekly-update" class="card analytics-card">
+            <summary>Weekly update for Teams <span>Preview and copy the last 7 days</span></summary>
+            <textarea id="weekly-preview" aria-label="Weekly update preview" readonly rows="7"></textarea>
+            <div class="weekly-actions">
+              <button id="btn-copy-weekly" type="button" class="btn-sm" onclick="copyWeeklyUpdate_()" disabled>Copy update</button>
+              <span id="weekly-copy-status" role="status"></span>
+            </div>
+          </details>
+
+
           <!-- Insights & suggested actions -->
           <div class="card analytics-card insights-card" style="margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
-              <span class="label" style="margin:0;color:#A78BFA">💡 insights &amp; suggested actions</span>
+              <span class="label" style="margin:0;color:#A78BFA">Coaching insights</span>
               <span id="live-insights-count" style="font-size:11px;color:var(--dim);font-weight:600;margin-left:auto"></span>
               <button id="btn-ai-summary" class="btn-sm" onclick="generateAISummary()" style="color:#A78BFA;border-color:rgba(167,139,250,.4)">✨ AI exec summary</button>
             </div>
-            <p class="card-hint">Heuristic cards below recompute on every refresh. Click <b>AI exec summary</b> for a one-paragraph narrative across all the data.</p>
+            <p class="card-hint">These highlights refresh with the data. The optional AI summary uses aggregate figures.</p>
             <div id="live-ai-summary" style="display:none"></div>
             <div id="live-insights"></div>
           </div>
-
-          <!-- Headline numbers -->
-          <p class="card-hint" style="margin:0 0 8px;font-size:12px;color:var(--dim)">Headline numbers cover the last 4 weeks. A visit is one sitting at the DLA, however many pages it covers. A team is one campus and year level.</p>
-          <div id="live-kpi-strip" class="kpi-strip"></div>
 
           <!-- Growth over time -->
           <div class="card analytics-card" style="margin-bottom:14px">
@@ -536,7 +544,7 @@
               <button class="btn-sm growth-campus" data-campus="Glen Waverley" onclick="setGrowthCampus('Glen Waverley')">Glen Waverley</button>
               <button class="btn-sm growth-campus" data-campus="St Kilda Road" onclick="setGrowthCampus('St Kilda Road')">St Kilda Road</button>
             </div>
-            <p class="card-hint">Top: visits, coloured by the campus the teacher looked at (grey means they never picked a campus). Bottom: "going to try" and "used" clicks on their own scale. Hover for exact counts. Dips often line up with school holidays.</p>
+            <p class="card-hint">The top chart includes only visits linked to a campus. The headline includes all visits. The lower chart shows optional plan and use clicks on a separate scale.</p>
             <div id="live-growth-trend" class="growth-trend"></div>
             <div id="live-growth-empty" class="empty-msg" style="display:none"></div>
             <div id="live-growth-chart" style="width:100%;height:360px"></div>
@@ -549,14 +557,14 @@
 
           <!-- Reach matrix -->
           <div class="card analytics-card" style="margin-bottom:14px">
-            <span class="label">who needs a nudge? last activity by team</span>
-            <p class="card-hint">Each cell is one team (a campus and year level) and shows the last day it visited a unit page or clicked "going to try" or "used". Hover a cell for its counts.</p>
+            <span class="label">last activity by team</span>
+            <p class="card-hint">Each cell is one team (a campus and year level) and shows the last day it visited a year level or unit page or clicked "going to try" or "used". Hover a cell for its counts.</p>
             <div id="live-reach-matrix"></div>
           </div>
 
           <div class="card analytics-card" style="margin-bottom:14px">
             <span class="label">visits by campus</span>
-            <p class="card-hint">All-time visits per campus. Hover for page views and average time per page.</p>
+            <p class="card-hint">All-time visits linked to a campus. Hover for page views and average time per page.</p>
             <div id="live-campus-chart"></div>
           </div>
 
@@ -567,7 +575,7 @@
               <div style="flex:1"></div>
               <span id="live-used-by-team-count" style="font-size:11px;color:var(--dim);font-weight:600"></span>
             </div>
-            <p class="card-hint">All-time count of confirmed uses per team (campus + year level). Source: Used sheet.</p>
+            <p class="card-hint">All-time “I Used This” clicks by team. Each team represents one campus and year level.</p>
             <div id="live-used-by-team"></div>
           </div>
 
@@ -576,22 +584,42 @@
         <!-- ===================== ENGAGEMENT ===================== -->
         <div class="analytics-subpanel" data-subpanel="engagement" style="display:none">
 
-          <!-- Engagement funnel -->
-          <div class="card analytics-card" style="margin-bottom:14px">
-            <span class="label">from visit to classroom</span>
-            <p class="card-hint">All-time totals for each step, with the last 4 weeks underneath. Clicks are optional for teachers, so the later steps undercount real use.</p>
+          <div class="card analytics-card">
+            <span class="label">Visits and clicks · last 4 weeks</span>
+            <p class="card-hint">A visit counts once if it reaches a unit. Teachers can click “Going to try” and “Used” more than once, or skip both.</p>
             <div id="live-steps"></div>
           </div>
 
-          <!-- In-page teacher actions -->
-          <div class="card analytics-card" style="margin-bottom:14px">
-            <span class="label">🖱️ in-page teacher actions</span>
-            <p class="card-hint">Clicks inside unit pages: tool picker, AI idea generations, Copilot helper, STEM reveals, feedback opens and unit-detail proposals. Collected since 7 Jul 2026.</p>
-            <div id="live-interactions"></div>
-          </div>
+          <section id="engagement-plans" class="card analytics-card" tabindex="-1" aria-labelledby="plan-heading">
+            <div class="engagement-heading">
+              <h3 id="plan-heading">Coaching follow-ups</h3>
+              <select id="live-plan-campus" aria-label="Filter follow-ups by campus" onchange="renderPlanFollowups_(window._analyticsModel)">
+                <option value="all">All campuses</option>
+                <option>Elsternwick</option>
+                <option>Glen Waverley</option>
+                <option>St Kilda Road</option>
+              </select>
+            </div>
+            <p class="card-hint">Plans from one to six weeks ago with no matching “Used” click. Each report pairs with one earlier plan for the same team, unit, tool and activity type. Anonymous clicks can’t confirm what happened in class.</p>
+            <div id="live-plan-list" aria-live="polite"></div>
+          </section>
+
+          <section id="engagement-actions" class="card analytics-card" tabindex="-1" aria-labelledby="action-heading">
+            <div class="engagement-heading">
+              <h3 id="action-heading">In-page actions</h3>
+              <select id="live-action-campus" aria-label="Filter actions by campus" onchange="renderInteractionsCard(window._analyticsModel)">
+                <option value="all">All campuses</option>
+                <option>Elsternwick</option>
+                <option>Glen Waverley</option>
+                <option>St Kilda Road</option>
+              </select>
+            </div>
+            <p class="card-hint">Ranked by clicks in the last four weeks. A session can include several actions. “All campuses” includes records without a campus. Picker submissions include tool selections and regeneration events, which can overlap.</p>
+            <div id="live-interactions" aria-live="polite"></div>
+          </section>
 
           <!-- Tool Rankings -->
-          <div class="card analytics-card" style="margin-bottom:14px">
+          <div class="card analytics-card" id="engagement-tools" tabindex="-1">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap">
               <span class="label" style="margin:0">🏆 tools teachers used or planned to try</span>
               <div style="flex:1"></div>
@@ -602,7 +630,7 @@
                 <button class="btn-sm ranking-scope" data-scope="St Kilda Road" onclick="setRankingScope('St Kilda Road')">STK</button>
               </div>
             </div>
-            <p class="card-hint">Lime is "used" clicks, gold is "going to try". On the right: tools the suggestion library offers often that teachers rarely or never mark as used.</p>
+            <p class="card-hint">All-time clicks by tool. Lime shows “Used” and gold shows “Going to try”. Compare these with tools that appear often in the library and have few recorded uses.</p>
             <div class="rankings-layout" style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px">
               <div>
                 <div class="sub-label">Clicks per tool</div>
@@ -610,7 +638,7 @@
                 <div id="rankings-most-used" style="display:none"></div>
               </div>
               <div>
-                <div class="sub-label">Suggested often, rarely used</div>
+                <div class="sub-label">Suggested often, few use clicks</div>
                 <div id="rankings-dead" class="dead-list">Tools suggested often but never clicked as used.</div>
               </div>
             </div>
@@ -731,20 +759,20 @@
 
 <!-- ?v=APP_VERSION cache-busts the code files. Bump this to match APP_VERSION
      in js/00-config-state-utils.js on every deploy so browsers fetch fresh code. -->
-<script src="js/00-config-state-utils.js?v=5.97"></script>
-<script src="js/01-inventory-helpers.js?v=5.97"></script>
-<script src="js/02-ui-load-navigation.js?v=5.97"></script>
-<script src="js/03-analytics-model.js?v=5.97"></script>
-<script src="js/04-audit-analytics-live.js?v=5.97"></script>
-<script src="js/05-bulk-setup-libraries.js?v=5.97"></script>
-<script src="js/06-bulk-router-chat.js?v=5.97"></script>
-<script src="js/07-bulk-actions.js?v=5.97"></script>
-<script src="js/09-legacy-restored.js?v=5.97"></script>
-<script src="js/08-export-sync-hotfixes.js?v=5.97"></script>
-<script src="js/10-shoutouts.js?v=5.97"></script>
-<script src="js/11-tool-cards.js?v=5.97"></script>
-<script src="js/dla-practice.js?v=5.97"></script>
-<script src="js/tool-access.js?v=5.97"></script>
-<script src="js/12-practice.js?v=5.97"></script>
+<script src="js/00-config-state-utils.js?v=5.98"></script>
+<script src="js/01-inventory-helpers.js?v=5.98"></script>
+<script src="js/02-ui-load-navigation.js?v=5.98"></script>
+<script src="js/03-analytics-model.js?v=5.98"></script>
+<script src="js/04-audit-analytics-live.js?v=5.98"></script>
+<script src="js/05-bulk-setup-libraries.js?v=5.98"></script>
+<script src="js/06-bulk-router-chat.js?v=5.98"></script>
+<script src="js/07-bulk-actions.js?v=5.98"></script>
+<script src="js/09-legacy-restored.js?v=5.98"></script>
+<script src="js/08-export-sync-hotfixes.js?v=5.98"></script>
+<script src="js/10-shoutouts.js?v=5.98"></script>
+<script src="js/11-tool-cards.js?v=5.98"></script>
+<script src="js/dla-practice.js?v=5.98"></script>
+<script src="js/tool-access.js?v=5.98"></script>
+<script src="js/12-practice.js?v=5.98"></script>
 </body>
 </html>

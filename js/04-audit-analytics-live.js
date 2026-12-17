@@ -196,17 +196,17 @@ async function readMultipleRanges(ranges){
 // Serial timestamps are wall clock in the spreadsheet's own timezone
 // (America/Los_Angeles as of Oct 2026), so the model needs it.
 async function getAnalyticsSheetTz(){
-  if(window._analyticsSheetTz) return window._analyticsSheetTz;
-  try{
-    const token = await getDriveToken();
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${ANALYTICS_SHEET_ID}?fields=properties.timeZone`;
-    const r = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
-    const d = await r.json();
-    const tz = d && d.properties && d.properties.timeZone;
-    if(tz){ window._analyticsSheetTz = tz; return tz; }
-  }catch(_){ /* fall through */ }
-  // Not cached: a later refresh should try the real timezone again.
-  return 'Australia/Melbourne';
+  const token = await getDriveToken();
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${ANALYTICS_SHEET_ID}?fields=properties.timeZone`;
+  const r = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+  const d = await r.json();
+  if(d && d.error) throw new Error(d.error.message);
+  const tz = d && d.properties && d.properties.timeZone;
+  if(!tz) throw new Error('The spreadsheet time zone is unavailable. Press Refresh to try again.');
+  // Validate even when there are no serial timestamps. A guessed timezone
+  // can move visits into the wrong reporting period.
+  new Intl.DateTimeFormat('en-AU', { timeZone: tz });
+  return tz;
 }
 
 /* ---------- Load + render ---------- */
@@ -228,25 +228,28 @@ async function loadLiveAnalytics(){
   if(dot) dot.style.background = '#fbbf24';
 
   try{
-    const [tz, [analyticsRows, usedRows, feedbackRows]] = await Promise.all([
+    // A missing optional tab fails a batched read. Keep these independent
+    // and distinguish a failed read (null) from a successfully empty tab ([]).
+    const optional = range => readSheetRange(range).catch(err => {
+      console.info(range + ' unavailable:', (err && err.message) || err);
+      return null;
+    });
+    const [tz, [analyticsRows, usedRows, feedbackRows], intentRows, interactionRows] = await Promise.all([
       getAnalyticsSheetTz(),
-      readMultipleRanges([ANALYTICS_RANGES.analytics, ANALYTICS_RANGES.used, ANALYTICS_RANGES.feedback])
+      readMultipleRanges([ANALYTICS_RANGES.analytics, ANALYTICS_RANGES.used, ANALYTICS_RANGES.feedback]),
+      optional(ANALYTICS_RANGES.intent),
+      optional(ANALYTICS_RANGES.interactions)
     ]);
+    const unavailable = { intent: intentRows === null, interactions: interactionRows === null };
+    const missing = [];
+    if(unavailable.intent) missing.push('Intent');
+    if(unavailable.interactions) missing.push('Interactions');
     // Bulk chat (js/09) reads this for its "suggestions are ignored" hint.
     window._usedRowsCache = usedRows;
-    // Intent and Interactions tabs only appear after their first click, and a
-    // batched read fails outright on a missing tab, so read them on their own.
-    const optional = range => readSheetRange(range).catch(err => {
-      console.info(range + ' not readable yet:', (err && err.message) || err);
-      return [];
-    });
-    const intentRows = await optional(ANALYTICS_RANGES.intent);
-    const interactionRows = await optional(ANALYTICS_RANGES.interactions);
-
     window._analyticsModel = buildAnalyticsModel(
       { analytics: analyticsRows, used: usedRows, intent: intentRows, interactions: interactionRows, feedback: feedbackRows },
       {
-        tz,
+        tz, unavailable,
         now: new Date(),
         units: (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : [],
         normaliseTool: (typeof normaliseToolName === 'function') ? normaliseToolName : null
@@ -260,9 +263,13 @@ async function loadLiveAnalytics(){
     renderAnalyticsDashboard_();
     setTimeout(resizeAllCharts_, 30);
 
-    if(dot) dot.style.background = 'var(--lime)';
-    if(lastUpdated) lastUpdated.textContent = 'Last updated ' + new Date().toLocaleTimeString('en-AU') + '. Press Refresh for the newest clicks.';
+    if(dot) dot.style.background = missing.length ? '#fbbf24' : 'var(--lime)';
+    if(lastUpdated) lastUpdated.textContent = 'Last updated ' + new Date().toLocaleTimeString('en-AU') +
+      (missing.length ? '. Partial data. Could not read ' + missing.join(' and ') + '. Press Refresh to retry.'
+                      : '. Press Refresh for the newest clicks.');
   }catch(e){
+    window._analyticsModel = null;
+    if(lastUpdated) lastUpdated.textContent = 'Refresh failed. Press Refresh to try again.';
     if(loading) loading.innerHTML = `<div style="color:#FF8080;font-size:14px">Failed to load: ${esc(e.message)}</div>`;
     if(dot) dot.style.background = '#FF8080';
     console.error(e);
@@ -277,6 +284,8 @@ function renderAnalyticsDashboard_(){
   [
     ['insights',      () => renderInsights(m)],
     ['ai summary',    () => restoreCachedAISummary_()],
+    ['weekly update', () => renderWeeklyUpdate_(m)],
+    ['plan list',     () => renderPlanFollowups_(m)],
     ['kpi strip',     () => renderKpiStrip(m)],
     ['growth chart',  () => renderGrowthChart(m)],
     ['team grid',     () => renderTeamGrid(m)],
@@ -299,7 +308,7 @@ function renderAnalyticsDashboard_(){
 function suggestionUsage_(m, scope){
   const campus = scope && scope !== 'all' ? amCampus(scope) : null;
   const tidy = t => (typeof normaliseToolName === 'function') ? (normaliseToolName(t) || t) : t;
-  const suggested = {};
+  const suggested = Object.create(null);
   if(typeof DATA !== 'undefined' && Array.isArray(DATA)){
     DATA.forEach(e => {
       if(!e || !e.audited) return;
@@ -311,7 +320,7 @@ function suggestionUsage_(m, scope){
       });
     });
   }
-  const used = {};
+  const used = Object.create(null);
   m.used.forEach(e => { if(e.tool && (!campus || e.campus === campus)) used[e.tool] = (used[e.tool] || 0) + 1; });
   return Object.keys(suggested)
     .map(tool => ({ tool, suggested: suggested[tool], used: used[tool] || 0 }))
@@ -324,164 +333,175 @@ function suggestionUsage_(m, scope){
    Rule-based and free. Each rule gives zero or one card, most actionable
    first. Percent changes obey AM_MIN_FOR_PCT, so tiny numbers never
    produce a dramatic headline. */
+function showAnalyticsDetail_(target){
+  if(target === 'adoption'){
+    setAnalyticsSubtab('adoption');
+    return;
+  }
+  setAnalyticsSubtab('engagement');
+  const m = window._analyticsModel;
+  if(target === 'plans' || target === 'actions'){
+    const plans = target === 'plans';
+    const filter = document.getElementById(plans ? 'live-plan-campus' : 'live-action-campus');
+    if(filter) filter.value = 'all';
+    if(plans) renderPlanFollowups_(m);
+    else renderInteractionsCard(m);
+  } else if(target === 'tools') setRankingScope('all');
+  const card = document.getElementById('engagement-' + target);
+  if(card){
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'start'});
+  }
+}
+
 function renderInsights(m){
   const el = document.getElementById('live-insights'); if(!el) return;
   const countEl = document.getElementById('live-insights-count');
   const h = amHeadline(m);
-  const teams = amTeamActivity(m);
-  const since = windowStart_(m);
   const ins = [];
+  const plansReady = !m.unavailable?.intent;
+  const teams = plansReady ? amTeamActivity(m) : [];
 
-  // 1. Visits trend, only when both 4-week windows are big enough to compare.
-  if(h.visits.pct !== null && Math.abs(h.visits.pct) >= 15){
-    const up = h.visits.pct > 0;
-    ins.push({
-      icon: up ? '📈' : '📉', tone: up ? 'positive' : 'warning',
-      title: `Visits ${up ? 'up' : 'down'} ${Math.abs(h.visits.pct)}% on the 4 weeks before`,
-      body: `${plural_(h.visits.cur, 'visit')} in the last 4 weeks, against ${h.visits.prev} in the 4 weeks before.` +
-        (up ? ' A good moment to share a success story in staff comms.' : ' Check whether school holidays explain it before acting.')
-    });
-  } else if(h.visits.allTime >= 50 && h.visits.cur === 0){
-    ins.push({ icon: '⚠️', tone: 'warning', title: 'No visits in the last 4 weeks',
-      body: 'Nobody has opened the DLA for 4 weeks. Worth checking teachers can still find the link.' });
+  if(h.visits.cur || h.visits.prev){
+    const trend = h.visits.pct;
+    const title = trend == null || Math.abs(trend) < 15
+      ? 'Visits in the last four weeks'
+      : `Visits ${trend > 0 ? 'up' : 'down'} ${Math.abs(trend)}%`;
+    ins.push({icon:trend < 0 ? '↘' : trend > 0 ? '↗' : '↔', tone:trend >= 15 ? 'positive' : 'neutral', title,
+      body:`${plural_(h.visits.cur, 'visit')} in the last four weeks, compared with ${h.visits.prev} in the previous four. Visits that reached a unit went from ${h.unitVisits.prev} to ${h.unitVisits.cur}.`});
+  } else if(h.visits.allTime){
+    ins.push({icon:'◷',tone:'warning',title:'No recent visits recorded',
+      body:'Check the school calendar and tracking before drawing conclusions about usage.'});
   }
 
-  // 2. Teams that were active and have gone quiet.
-  const quiet = teams.filter(t => t.status === 'quiet').sort((a, b) => b.last - a.last);
-  if(quiet.length){
-    const names = quiet.slice(0, 3).map(t => `${t.campus} ${t.year}`);
-    ins.push({ icon: '🔕', tone: 'warning', title: `${plural_(quiet.length, 'team')} gone quiet`,
-      body: `Active 2 to 6 weeks ago, nothing since: ${names.join(', ')}${quiet.length > 3 ? ', and others' : ''}. A short check-in often brings a team back.`,
-      action: { label: 'See team grid', target: 'adoption' } });
+  if(plansReady){
+    const { recent } = amPlanGroups(m, 'all');
+    if(recent.length){
+      const teamCount = new Set(recent.map(p => p.team)).size;
+      ins.push({icon:'◷', tone:'warning', title:`Check in with ${plural_(teamCount,'team')}`,
+        body:`${recent[0].team} marked ${recent[0].tool || 'an idea'} to try. No matching “Used” click has been recorded since. Ask how it went or offer help.`,
+        action:{label:'See follow-ups',target:'plans'}});
+    }
   }
-
-  // 3. Teams never seen at all.
+  if(!m.unavailable?.interactions){
+    const stats = amActionStats(m,'all');
+    const labels = new Map(INTERACTION_LABELS);
+    if(stats.recent){
+      const top = stats.kinds.filter(a => a.recent).slice(0,2);
+      ins.push({icon:'◉',tone:'neutral',title:plural_(stats.recent,'in-page action') + ' in four weeks',
+        body:top.map(a => (labels.get(a.kind) || a.kind) + ' · ' + a.recent).join('  /  '),
+        action:{label:'Explore actions by campus',target:'actions'}});
+    }
+  }
+  const quiet = teams.filter(t => t.status === 'quiet').sort((a,b) => b.last - a.last);
   const never = teams.filter(t => t.status === 'never').length;
-  if(never){
-    ins.push({ icon: '👀', tone: 'neutral', title: `${never} of ${teams.length} teams never seen`,
-      body: 'No unit-page visits or clicks from these teams yet. The team grid shows which ones.',
-      action: { label: 'See team grid', target: 'adoption' } });
+  if(quiet.length || never){
+    const names = quiet.slice(0, 2).map(t => t.campus + ' ' + t.year);
+    ins.push({icon:'◎',tone:'neutral',title:'Team activity',
+      body:(quiet.length ? `${plural_(quiet.length,'team')} last active two to six weeks ago, including ${names.join(' and ')}. ` : '') +
+        (never ? `${never} of ${teams.length} teams have no recorded year-level views, unit views or plan and use clicks.` : ''),
+      action:{label:'See team grid',target:'adoption'}});
   }
-
-  // 4. Tools suggested often and never used.
+  const byTeam = new Map();
+  m.used.forEach(e => byTeam.set(e.team, (byTeam.get(e.team) || 0) + 1));
+  const ranking = [...byTeam].sort((a,b) => b[1] - a[1]);
+  if(ranking.length >= 4 && ranking[0][1] >= 5 && ranking[0][1] > ranking[1][1] &&
+      ranking[0][1] >= 2 * ranking[Math.floor(ranking.length / 2)][1]){
+    ins.push({icon:'★', tone:'positive', title:ranking[0][0] + ' leads on “Used” clicks',
+      body:`${ranking[0][1]} clicks recorded all-time. Ask the team which activities they would recommend to colleagues.`,
+      action:{label:'See team activity',target:'adoption'}});
+  }
+  // Visits can be attributed to a campus even when no optional reports arrive.
+  const from = windowStart_(m);
+  const gap = AM_CAMPUSES.map(campus => {
+    const recent = e => e.campus === campus && e.ts && e.ts >= from;
+    return { campus, visits:m.visits.filter(recent).length, used:m.used.some(recent) };
+  }).filter(x => x.visits >= AM_MIN_FOR_PCT && !x.used).sort((a,b) => b.visits - a.visits)[0];
+  if(gap){
+    ins.push({icon:'◌',tone:'neutral',title:gap.campus + ' visits',
+      body:`${gap.visits} visits in four weeks with no “Used” clicks recorded. Check whether teams know where to find the optional button.`,
+      action:{label:'See team activity',target:'adoption'}});
+  }
   const dead = suggestionUsage_(m, 'all').filter(t => t.suggested >= 5 && !t.used);
   if(dead.length >= 3){
-    ins.push({ icon: '🪦', tone: 'neutral', title: `${dead.length} tools suggested but never used`,
-      body: `Most suggested: ${dead.slice(0, 3).map(t => t.tool).join(', ')}. Each appears 5 or more times in the suggestion library with no "used" clicks, so they are candidates for a Bulk AI Edit refresh.`,
-      action: { label: 'See never-used list', target: 'engagement' } });
+    ins.push({icon:'◇', tone:'neutral', title:`${dead.length} tools with no “Used” clicks`,
+      body:`${dead.slice(0, 3).map(t => t.tool).join(', ')} each appear at least five times in the library. Ask whether the suggestions fit the unit before revising them.`,
+      action:{label:'Review tools',target:'tools'}});
   }
-
-  // 5. A team well ahead of the rest.
-  const byTeam = {};
-  m.used.forEach(e => { byTeam[e.team] = (byTeam[e.team] || 0) + 1; });
-  const ranked = Object.entries(byTeam).sort((a, b) => b[1] - a[1]);
-  if(ranked.length >= 4){
-    const [topTeam, topCount] = ranked[0];
-    const median = ranked[Math.floor(ranked.length / 2)][1] || 1;
-    if(topCount >= 5 && topCount >= median * 2){
-      ins.push({ icon: '🌟', tone: 'positive', title: `${topTeam} is leading on use`,
-        body: `${topCount} "used" clicks, ${(topCount / median).toFixed(1)} times the middle team. Worth asking what is working and sharing it.` });
-    }
-  }
-
-  // 6. A campus visiting but not clicking, last 4 weeks.
-  const visitsBy = {}, usedBy = {}, intentsBy = {};
-  m.visits.forEach(v => { if(v.campus && v.ts >= since) visitsBy[v.campus] = (visitsBy[v.campus] || 0) + 1; });
-  m.used.forEach(e => { if(e.ts && e.ts >= since) usedBy[e.campus] = (usedBy[e.campus] || 0) + 1; });
-  m.intents.forEach(e => { if(e.ts && e.ts >= since) intentsBy[e.campus] = (intentsBy[e.campus] || 0) + 1; });
-  const gap = Object.entries(visitsBy).filter(([c, n]) => n >= AM_MIN_FOR_PCT && !usedBy[c]).sort((a, b) => b[1] - a[1])[0];
-  if(gap){
-    const [campus, n] = gap;
-    const planned = intentsBy[campus] || 0;
-    ins.push({ icon: planned ? '🚧' : '🪞', tone: 'warning',
-      title: planned ? `${campus} is planning but not following through` : `${campus} is visiting but not clicking`,
-      body: planned
-        ? `${n} visits and ${plural_(planned, '"going to try" click')} from ${campus} in the last 4 weeks, but no "used" clicks. Worth asking what is getting in the way.`
-        : `${n} visits from ${campus} in the last 4 weeks, but no "going to try" or "used" clicks. Teachers may be browsing without acting, so a short demo could help.`,
-      action: { label: 'See team grid', target: 'adoption' } });
-  }
-
-  // 7. "Going to try" with no follow-through after a week.
-  const pending = {};
-  amOpenIntents(m, 7).forEach(e => {
-    const p = pending[e.team] || (pending[e.team] = { count: 0, oldest: e.ts });
-    p.count++;
-    if(e.ts < p.oldest) p.oldest = e.ts;
-  });
-  const topPending = Object.entries(pending).filter(([, p]) => p.count >= 2).sort((a, b) => b[1].count - a[1].count)[0];
-  if(topPending){
-    const [team, p] = topPending;
-    const days = Math.round((m.now.getTime() - p.oldest.getTime()) / AM_DAY_MS);
-    ins.push({ icon: '🟡', tone: 'warning', title: `${team} has ${p.count} open "going to try"`,
-      body: `${p.count} ideas marked "going to try" over a week ago (the oldest ${days} days ago) with no "used" click yet. A quick "how did it go?" often closes the loop.`,
-      action: { label: 'See engagement tab', target: 'engagement' } });
-  }
-
-  // 8. Calm baseline, only if nothing else fired.
   if(!ins.length){
-    if(!m.used.length && !m.intents.length){
-      ins.push({ icon: '👋', tone: 'neutral', title: 'Waiting for the first clicks',
-        body: 'No "going to try" or "used" clicks yet. Once a few teams start, this panel will point out trends and gaps.' });
-    } else {
-      ins.push({ icon: '✅', tone: 'positive', title: 'Nothing urgent right now',
-        body: 'No drops, quiet teams or stalled plans detected. Keep sharing wins in staff comms.' });
-    }
+    ins.push({icon:'◷',tone:'neutral',title:'No recent trends to show',
+      body:'Refresh after the next session to check for activity.'});
   }
-
   if(countEl) countEl.textContent = plural_(ins.length, 'insight');
-  el.innerHTML = `<div class="insights-grid">` + ins.map(i => `
+  el.innerHTML = '<div class="insights-grid">' + ins.map(i => `
     <div class="insight-card insight-${i.tone}">
       <div class="insight-head">
-        <span class="insight-icon">${esc(i.icon)}</span>
+        <span class="insight-icon" aria-hidden="true">${i.icon}</span>
         <span class="insight-title">${esc(i.title)}</span>
       </div>
       <div class="insight-body">${esc(i.body)}</div>
-      ${i.action ? `<button class="insight-action" onclick="setAnalyticsSubtab('${esc(i.action.target)}')">${esc(i.action.label)} →</button>` : ''}
+      ${i.action ? `<button type="button" class="insight-action" onclick="showAnalyticsDetail_('${i.action.target}')">${esc(i.action.label)} →</button>` : ''}
     </div>
-  `).join('') + `</div>`;
+  `).join('') + '</div>';
 }
 
 /* ---------- AI executive summary ----------
    Sends counts only to the gas_backend callAI proxy: no rows, no names,
    no feedback text. Cached in sessionStorage so a page reload does not
    spend another call. */
+function canSummariseAnalytics_(m){
+  return !!m && !(m.unavailable && (m.unavailable.intent || m.unavailable.interactions));
+}
+
 function buildAISummaryBrief_(){
   const m = window._analyticsModel;
-  if(!m) return {};
+  if(!canSummariseAnalytics_(m)) return {};
   const h = amHeadline(m);
   const since = windowStart_(m);
   const recent = list => list.filter(e => e.ts && e.ts >= since);
-  const tally = (list, key) => list.reduce((o, e) => { const k = e[key]; if(k) o[k] = (o[k] || 0) + 1; return o; }, {});
+  const tally = (list, key) => list.reduce((o, e) => { const k = e[key]; if(k) o[k] = (o[k] || 0) + 1; return o; }, Object.create(null));
   const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
   const teams = amTeamActivity(m);
   const status = s => teams.filter(t => t.status === s).length;
+  const actions = amActionStats(m, 'all');
+  const labels = new Map(INTERACTION_LABELS);
   return {
     period: 'last 28 days unless noted',
-    today: m.now.toISOString().slice(0, 10),
+    today: m.now.toLocaleDateString('en-AU', { timeZone:'Australia/Melbourne' }),
     definitions: {
       visit: 'one sitting at the DLA, however many pages it covers',
-      team: 'one campus and year level, for example Glen Waverley Year 4'
+      team: 'one campus and year level, for example Glen Waverley Year 4',
+      clicks: 'Optional anonymous reports. Counts cannot establish classroom use, unique people or individual follow-through.',
+      openAfterAWeek: 'All-time plans at least a week old with no matching use report from the same team.'
     },
     visits: { last28: h.visits.cur, previous28: h.visits.prev, allTime: h.visits.allTime, byCampusLast28: tally(recent(m.visits), 'campus') },
+    inPageActions: { last28: actions.recent, distinctRecordedSessions: actions.sessions,
+      counts: actions.kinds.filter(a => a.recent && labels.has(a.kind))
+        .map(a => ({ action: labels.get(a.kind), clicks: a.recent, recordedSessions: a.sessions })) },
+    visitsReachingAUnit: { last28: h.unitVisits.cur, previous28: h.unitVisits.prev },
     teams: { total: teams.length, activeLast14Days: status('active'), quiet2to6Weeks: status('quiet'), notSeenFor6WeeksOrNever: status('idle') + status('never') },
     goingToTry: { last28: h.intents.cur, previous28: h.intents.prev, allTime: h.intents.allTime, openAfterAWeek: amOpenIntents(m, 7).length },
     used: { last28: h.used.cur, previous28: h.used.prev, allTime: h.used.allTime,
       topToolsLast28: top(tally(recent(m.used), 'tool'), 8), topTeamsLast28: top(tally(recent(m.used), 'team'), 5) },
     writtenFeedback: { allTime: m.feedback.length, last28: recent(m.feedback).length },
-    suggestedButNeverUsed: suggestionUsage_(m, 'all').filter(t => t.suggested >= 5 && !t.used).slice(0, 6)
+    frequentlySuggestedWithoutUseClicks: suggestionUsage_(m, 'all').filter(t => t.suggested >= 5 && !t.used).slice(0, 6)
       .map(t => ({ tool: t.tool, suggested: t.suggested }))
   };
 }
 
+let analyticsSummaryPending = false;
 async function generateAISummary(){
   const btn   = document.getElementById('btn-ai-summary');
   const wrap  = document.getElementById('live-ai-summary');
-  if(!wrap) return;
+  const snapshot = window._analyticsModel;
+  if(!wrap || analyticsSummaryPending || !canSummariseAnalytics_(snapshot)) return;
   if(typeof callAI !== 'function'){
     wrap.style.display = 'block';
     wrap.innerHTML = `<div class="ai-summary-card ai-error">AI proxy is not available in this session. Sign in via the Studio first.</div>`;
     return;
   }
+  const brief = buildAISummaryBrief_();
+  analyticsSummaryPending = true;
   const originalLabel = btn ? btn.textContent : '';
   if(btn){ btn.disabled = true; btn.textContent = 'Drafting…'; }
   wrap.style.display = 'block';
@@ -489,8 +509,6 @@ async function generateAISummary(){
     <div class="ai-spinner"></div>
     <div>Reading the dashboard numbers and drafting a one-paragraph briefing…</div>
   </div>`;
-
-  const brief = buildAISummaryBrief_();
 
   const system = `You are a clear, calm internal analyst writing a one-paragraph executive briefing for Wesley College's Digital Learning Programs (DLP) team about adoption of the Digital Learning Assistant (DLA). Your audience is school leadership: no jargon, no AI buzzwords. Lead with the most important fact. Be specific (cite numbers from the brief). End with ONE concrete suggested action. Write plain Australian English. Do not use em dashes.`;
 
@@ -508,6 +526,7 @@ Return plain prose. No headings, no bullets, no quotes.`;
   try {
     const fastModel = (typeof OPENAI_FAST_MODEL !== 'undefined' && OPENAI_FAST_MODEL) ? OPENAI_FAST_MODEL : 'gpt-6.1-sol';
     const raw = await callAI([{ role: 'user', parts: [{ text: userText }] }], system, fastModel);
+    if(snapshot !== window._analyticsModel) return; // refreshed while drafting
     const summary = String(raw || '').trim();
     const cleaned = (typeof cleanTextCorruption_ === 'function') ? cleanTextCorruption_(summary) : summary;
     const ts = new Date().toLocaleString('en-AU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
@@ -524,27 +543,38 @@ Return plain prose. No headings, no bullets, no quotes.`;
           <button class="btn-sm" onclick="generateAISummary()" style="margin-left:auto">↻ Redraft</button>
         </div>
       </div>`;
-    try { sessionStorage.setItem('dla_ai_summary_cache', JSON.stringify({ ts, text: cleaned, model: fastModel })); } catch(_){}
+    try { sessionStorage.setItem('dla_ai_summary_cache', JSON.stringify({ ts, text: cleaned, model: fastModel, brief })); } catch(_){}
   } catch(e){
+    if(snapshot !== window._analyticsModel) return;
     console.error(e);
     wrap.innerHTML = `<div class="ai-summary-card ai-error">
       <b>Could not draft summary:</b> ${esc(e.message || String(e))}
       <div style="margin-top:8px;font-size:11px;opacity:.7">If this is the first AI call this session, check you're signed in to the Studio.</div>
     </div>`;
   } finally {
-    if(btn){ btn.disabled = false; btn.textContent = originalLabel || '✨ AI exec summary'; }
+    analyticsSummaryPending = false;
+    if(btn){ btn.disabled = !canSummariseAnalytics_(window._analyticsModel); btn.textContent = originalLabel || '✨ AI exec summary'; }
   }
 }
 
-// Restore the latest summary from this browser session so a reload does not
-// make the feature look broken.
+// A refresh can both change the counts and remove a source. Never leave
+// a previous briefing visible alongside a different set of figures.
 function restoreCachedAISummary_(){
+  const ready = canSummariseAnalytics_(window._analyticsModel);
+  const btn = document.getElementById('btn-ai-summary');
+  if(btn){
+    btn.disabled = analyticsSummaryPending || !ready;
+    btn.title = ready ? '' : 'Refresh to load all sheets before drafting a summary.';
+  }
+  const wrap = document.getElementById('live-ai-summary'); if(!wrap) return;
+  wrap.style.display = 'none';
+  wrap.innerHTML = '';
+  if(!ready) return;
   try {
     const raw = sessionStorage.getItem('dla_ai_summary_cache');
     if(!raw) return;
-    const { ts, text, model } = JSON.parse(raw);
-    if(!text) return;
-    const wrap = document.getElementById('live-ai-summary'); if(!wrap) return;
+    const { ts, text, model, brief } = JSON.parse(raw);
+    if(!text || JSON.stringify(brief) !== JSON.stringify(buildAISummaryBrief_())) return;
     wrap.style.display = 'block';
     wrap.innerHTML = `
       <div class="ai-summary-card">
@@ -562,6 +592,54 @@ function restoreCachedAISummary_(){
   } catch(_){}
 }
 
+/* ---------- Weekly update for Teams ----------
+   Only aggregate the required sheets. Dates are local to the campuses,
+   independently of the sheet's storage and the viewer's browser. */
+function buildWeeklyUpdate_(m){
+  const week = 7 * AM_DAY_MS, end = +m.now, start = end - week;
+  const visits = m.visits.filter(v => v.ts && v.ts >= start && v.ts <= end);
+  const units = visits.filter(v => v.hasUnit).length;
+  const previous = amCountBetween(m.visits, start - week, start - 1);
+  const views = amCountBetween(m.pageViews, start, end);
+  const clicks = amCountBetween(m.used, start, end);
+  const stamp = new Intl.DateTimeFormat('en-AU', {
+    timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
+  const unitLine = units ? plural_(units, 'visit') + ' included a unit page this week.'
+    : 'No visits included a unit page this week.';
+  return 'DLA weekly update · ' + stamp.format(start) + ' to ' + stamp.format(end) + '\n\n'
+    + 'The DLA recorded ' + plural_(visits.length, 'visit') + ', compared with ' + previous
+    + ' in the previous seven days. ' + unitLine + '\n\n'
+    + 'This week’s totals include ' + plural_(views, 'page view') + ' and '
+    + plural_(clicks, 'click') + ' on the optional “I Used This” button.';
+}
+
+function renderWeeklyUpdate_(m){
+  const preview = document.getElementById('weekly-preview');
+  if(!preview) return;
+  preview.value = buildWeeklyUpdate_(m);
+  document.getElementById('weekly-copy-status').textContent = '';
+  document.getElementById('btn-copy-weekly').disabled = false;
+}
+
+async function copyWeeklyUpdate_(){
+  const preview = document.getElementById('weekly-preview');
+  const status = document.getElementById('weekly-copy-status');
+  const text = preview.value;
+  if(!text) return;
+  status.textContent = '';
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = preview.value === text ? 'Update copied.' : 'Preview refreshed. Copy again for the latest figures.';
+  } catch (_) {
+    preview.focus();
+    preview.select();
+    status.textContent = 'Automatic copy unavailable. Use Copy or press Ctrl+C or ⌘C on the selected text.';
+  }
+}
+
+
 /* ---------- Headline numbers ---------- */
 function renderKpiStrip(m){
   const el = document.getElementById('live-kpi-strip'); if(!el) return;
@@ -571,10 +649,18 @@ function renderKpiStrip(m){
     : `${c.prev} in the 4 weeks before`;
   const kpis = [
     { lbl: 'Visits',                num: h.visits.cur,      sub: versus(h.visits),  extra: `${h.visits.allTime} all-time`,  col: ANALYTICS_PALETTE.blue },
-    { lbl: 'Teams active',          num: h.teamsActive.cur, sub: `of ${h.teamsActive.total} teams (a campus and year level)`, extra: '', col: ANALYTICS_PALETTE.lime },
-    { lbl: '"Going to try" clicks', num: h.intents.cur,     sub: versus(h.intents), extra: `${h.intents.allTime} all-time`, col: ANALYTICS_PALETTE.gold },
+    { lbl: 'Reached a unit',       num: h.unitVisits.cur, sub: versus(h.unitVisits), extra: `${h.unitVisits.allTime} visits all-time`, col: ANALYTICS_PALETTE.purple },
+    { lbl: 'Teams active',          needsIntent: true, num: h.teamsActive.cur, sub: `of ${h.teamsActive.total} teams`, extra: '', col: ANALYTICS_PALETTE.lime },
+    { lbl: '"Going to try" clicks', needsIntent: true, num: h.intents.cur,     sub: versus(h.intents), extra: `${h.intents.allTime} all-time`, col: ANALYTICS_PALETTE.gold },
     { lbl: '"Used" clicks',         num: h.used.cur,        sub: versus(h.used),    extra: `${h.used.allTime} all-time`,    col: ANALYTICS_PALETTE.lime }
   ];
+  if(m.unavailable && m.unavailable.intent){
+    for(const kpi of kpis.filter(k => k.needsIntent)){
+      kpi.num = '—';
+      kpi.sub = 'Intent data unavailable';
+      kpi.extra = '';
+    }
+  }
   el.innerHTML = kpis.map(k => `
     <div class="kpi-card">
       <div class="kpi-lbl">${esc(k.lbl)}</div>
@@ -612,7 +698,8 @@ function renderGrowthChart(m){
   const names = Object.keys(s.visits).filter(n => n !== AM_NO_CAMPUS);
   const sum = a => a.reduce((x, y) => x + y, 0);
   const totalVisits = names.reduce((a, n) => a + sum(s.visits[n]), 0);
-  const totalUsed = sum(s.used), totalIntents = sum(s.intents);
+  const showIntent = !(m.unavailable && m.unavailable.intent);
+  const totalUsed = sum(s.used), totalIntents = showIntent ? sum(s.intents) : null;
 
   if(!totalVisits && !totalUsed && !totalIntents){
     disposeChart_(id);
@@ -634,7 +721,7 @@ function renderGrowthChart(m){
   const unit = monthly ? 'month' : 'week';
   if(noteEl) noteEl.innerHTML = `
     <span><b>${totalVisits}</b> visits</span>
-    <span><b>${totalIntents}</b> "going to try"</span>
+    <span>${showIntent ? '<b>' + totalIntents + '</b> "going to try"' : 'Intent data unavailable'}</span>
     <span><b>${totalUsed}</b> "used"</span>
     <span style="margin-left:auto">per ${unit}, last ${plural_(labels.length, unit)}</span>`;
 
@@ -649,11 +736,12 @@ function renderGrowthChart(m){
     { name: '"Used"', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, barMaxWidth: 12,
       itemStyle: { color: ANALYTICS_PALETTE.lime }, data: s.used }
   ];
+  if(!showIntent) clickSeries.shift();
   const base = chartBase_();
   const opt = Object.assign(base, {
     legend: [
       Object.assign({}, base.legend, { data: visitSeries.map(x => x.name), left: 0, right: 'auto', top: 0 }),
-      Object.assign({}, base.legend, { data: ['"Going to try"', '"Used"'], left: 0, right: 'auto', top: '64%' })
+      Object.assign({}, base.legend, { data: clickSeries.map(x => x.name), left: 0, right: 'auto', top: '64%' })
     ],
     grid: [
       { left: 8, right: 12, top: 36, height: '48%', containLabel: true },
@@ -682,6 +770,10 @@ function renderGrowthChart(m){
 /* ---------- Team grid: last activity per campus and year level ---------- */
 function renderTeamGrid(m){
   const el = document.getElementById('live-reach-matrix'); if(!el) return;
+  if(m.unavailable && m.unavailable.intent){
+    el.innerHTML = '<div class="empty-msg">Team activity needs the Intent sheet. Press Refresh to retry.</div>';
+    return;
+  }
   const teams = amTeamActivity(m);
   if(!teams.length){
     el.innerHTML = '<div class="empty-msg">No teams found in the unit data yet.</div>';
@@ -703,7 +795,7 @@ function renderTeamGrid(m){
     campuses.forEach(c => {
       const t = byKey[amTeamKey(c, y)];
       if(!t){ html += '<td class="team-cell team-none">·</td>'; return; }
-      const tip = `${y} ${c}: ${plural_(t.views, 'unit-page view')}, ${t.intents} "going to try", ${t.used} "used"` +
+      const tip = `${y} ${c}: ${plural_(t.views, 'year-level or unit page view')}, ${t.intents} "going to try", ${t.used} "used"` +
         (t.last ? `. Last active ${fmtDay_(t.last)}.` : '. Never seen.');
       html += `<td class="team-cell team-${t.status}" title="${esc(tip)}">${esc(t.last ? fmtDay_(t.last) : 'Never')}</td>`;
     });
@@ -789,72 +881,102 @@ function renderUsedByTeam(m){
 
 /* ========================= ENGAGEMENT ========================= */
 
-/* ---------- Four steps: visit, open a unit, plan, use ---------- */
+/* ---------- Visits and clicks have different denominators ---------- */
 function renderEngagementSteps(m){
   const el = document.getElementById('live-steps'); if(!el) return;
   const s = amSteps(m);
-  const steps = [
-    { lbl: 'Visits',             v: s.visits,     col: ANALYTICS_PALETTE.blue,   hint: 'sittings at the DLA' },
-    { lbl: 'Opened a unit page', v: s.teamVisits, col: ANALYTICS_PALETTE.purple, hint: 'visits that reached a year level or unit' },
-    { lbl: '"Going to try"',     v: s.intents,    col: ANALYTICS_PALETTE.gold, hint: 'ideas teachers planned to try' },
-    { lbl: '"Used"',             v: s.used,       col: ANALYTICS_PALETTE.lime,   hint: 'ideas teachers ran' }
+  const stats = [
+    ['Visits', s.visits, ANALYTICS_PALETTE.blue],
+    ['Visits reaching a unit', s.unitVisits, ANALYTICS_PALETTE.purple],
+    ['“Going to try” clicks', m.unavailable?.intent ? null : s.intents, ANALYTICS_PALETTE.gold],
+    ['“Used” clicks', s.used, ANALYTICS_PALETTE.lime]
   ];
-  el.innerHTML = '<div class="step-row">' + steps.map((x, i) => `
-    ${i ? '<div class="step-arrow" aria-hidden="true">→</div>' : ''}
+  el.innerHTML = '<div class="step-row">' + stats.map(([label, value, colour]) => `
     <div class="step-box">
-      <div class="step-lbl">${esc(x.lbl)}</div>
-      <div class="step-num" style="color:${x.col}">${x.v.allTime}</div>
-      <div class="step-sub">${x.v.recent} in the last 4 weeks</div>
-      <div class="step-hint">${esc(x.hint)}</div>
+      <div class="step-lbl">${esc(label)}</div>
+      <div class="step-num" style="color:${colour}">${value ? value.recent : '—'}</div>
+      <div class="step-sub">${value ? value.allTime + ' all-time' : 'Intent data unavailable'}</div>
     </div>`).join('') + '</div>';
 }
 
-/* ---------- In-page teacher actions ----------
-   The Interactions sheet, fed by index.html trackInteraction since
-   2026-07-07. Headline is AI generations, because each is a paid model call. */
-function renderInteractionsCard(m){
-  const el = document.getElementById('live-interactions'); if(!el) return;
-  const rows = m.interactions;
-  if(!rows.length){
-    el.innerHTML = '<div class="empty-msg">No in-page actions recorded yet. Collection started 7 Jul 2026.</div>';
+/* ---------- Team-level coaching follow-ups ---------- */
+function renderPlanFollowups_(m){
+  const el = document.getElementById('live-plan-list'); if(!el || !m) return;
+  const filter = document.getElementById('live-plan-campus');
+  if(filter) filter.disabled = !!m.unavailable?.intent;
+  if(m.unavailable?.intent){
+    el.innerHTML = '<div class="empty-msg">Plan data unavailable. Press Refresh to retry.</div>';
     return;
   }
-  const counts = {};
-  rows.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
-  const ai = (counts['tech_picker_generate'] || 0) + (counts['tech_picker_regen'] || 0) + (counts['tech_picker_custom'] || 0);
-  // Keep these labels in sync with trackInteraction calls and the collector allowlist.
-  // Panel opens are actions only. The three picker generations above are billed.
-  const INTERACTION_LABELS = [
-    ['tech_picker_open', '🔧 Tool picker opened'],
-    ['tech_picker_generate', '✨ AI idea generated from picker'],
-    ['tech_picker_regen', '↻ AI idea regenerated'],
-    ['tech_picker_custom', '✏️ AI idea with custom unit details'],
-    ['tech_chip_reopen', '📌 Saved picker result reopened'],
-    ['copilot_open', '🤖 "How do I teach this?" opened'],
-    ['stem_reveal', '🔬 STEM activity revealed'],
-    ['feedback_open', '💬 Feedback box opened'],
-    ['uoi_submit', '📝 Unit details proposed'],
-    ['why_screen_open', '🖥️ "Why this earns screen time" opened'],
-    ['diff_open', '↔️ Differentiation opened'],
-    ['planner_fit_open', '📋 "See in planner" opened'],
-    ['idea_match', '🔎 "Find an idea" opened'],
-    ['prepare_lesson', '📚 Lesson prep opened'],
-    ['open_saved', '🔖 "My saved ideas" opened'],
-    ['continue_unit', '▶️ Previous unit resumed']
-  ];
-  const max = Math.max(1, ...INTERACTION_LABELS.map(([k]) => counts[k] || 0));
-  const items = INTERACTION_LABELS.map(([k, label]) => {
-    const n = counts[k] || 0;
-    return '<div style="display:flex;align-items:center;gap:10px;margin:5px 0;flex-wrap:wrap">'
-      + '<div style="flex:0 1 250px;min-width:180px;font-size:12.5px;color:#ccc">' + label + '</div>'
-      + '<div style="flex:1;min-width:80px;height:8px;background:var(--card2,#1a1a1a);border-radius:4px;overflow:hidden"><div style="height:100%;width:' + Math.round(n / max * 100) + '%;background:var(--lime,#B5D334)"></div></div>'
-      + '<div style="flex:0 0 46px;text-align:right;font-size:12.5px;font-weight:700;color:#fff">' + n + '</div></div>';
+  const { recent, older } = amPlanGroups(m, filter?.value);
+  const rows = list => '<ul class="plan-items">' + list.map(p => {
+    const age = Math.floor((m.now - p.latest) / AM_DAY_MS);
+    return `<li>
+      <div><strong>${esc(p.team)}</strong><small>${esc(p.theme || 'Unit unspecified')}</small></div>
+      <div><strong>${esc(p.tool || 'Tool unspecified')}</strong><small>${esc(p.phase)}</small></div>
+      <div><strong>${esc(plural_(p.count, 'plan click'))}</strong><small>${esc(fmtDay_(p.latest))} · ${age} days ago</small></div>
+    </li>`;
+  }).join('') + '</ul>';
+  el.innerHTML = (recent.length ? rows(recent)
+    : '<div class="empty-msg">No unmatched plans between one and six weeks old.</div>') +
+    (older.length ? `<details class="plan-history"><summary>Older than six weeks · ${plural_(older.length, 'activity', 'activities')}</summary>${rows(older)}</details>` : '');
+}
+
+// Keep the named event list aligned with the teacher site and the collector.
+const INTERACTION_LABELS = [
+  ['tech_picker_open', 'Tool picker opened'],
+  ['tech_picker_generate', 'Tool selected in picker'],
+  ['tech_picker_regen', 'Regenerate clicked in tool picker'],
+  ['tech_picker_custom', 'Custom regeneration clicked'],
+  ['tech_chip_reopen', 'Saved picker result reopened'],
+  ['copilot_open', '“How do I teach this?” opened'],
+  ['stem_reveal', 'STEM activity revealed'],
+  ['feedback_open', 'Feedback box opened'],
+  ['uoi_submit', 'Unit details proposed'],
+  ['why_screen_open', '“Why this earns screen time” opened'],
+  ['diff_open', 'Differentiation opened'],
+  ['planner_fit_open', '“See in planner” opened'],
+  ['idea_match', '“Find an idea” opened'],
+  ['prepare_lesson', 'Lesson prep opened'],
+  ['open_saved', '“My saved ideas” opened'],
+  ['continue_unit', 'Previous unit resumed']
+];
+
+function renderInteractionsCard(m){
+  const el = document.getElementById('live-interactions'); if(!el || !m) return;
+  const filter = document.getElementById('live-action-campus');
+  if(filter) filter.disabled = !!m.unavailable?.interactions;
+  if(m.unavailable?.interactions){
+    el.innerHTML = '<div class="empty-msg">In-page actions unavailable. Press Refresh to retry.</div>';
+    return;
+  }
+  const stats = amActionStats(m, filter?.value);
+  if(!stats.total){
+    el.innerHTML = '<div class="empty-msg">No in-page actions recorded for this selection.</div>';
+    return;
+  }
+  const labels = new Map(INTERACTION_LABELS);
+  const peak = stats.kinds[0].recent || 1;
+  const rows = stats.kinds.map(a => {
+    const width = (100 * a.recent / peak).toFixed(1);
+    const date = a.latest ? a.latest.toLocaleDateString('en-AU', {day:'numeric', month:'short', year:'2-digit'}) : '—';
+    return `<tr>
+      <th scope="row">${esc(labels.get(a.kind) || a.kind)}</th>
+      <td><div class="action-meter"><span aria-hidden="true"><i style="width:${width}%"></i></span>${a.recent}</div>
+        ${a.sessions ? '<small>' + plural_(a.sessions, 'session') + '</small>' : ''}</td>
+      <td>${a.total}</td><td>${esc(date)}</td>
+    </tr>`;
   }).join('');
-  el.innerHTML = '<div style="display:flex;gap:18px;align-items:baseline;margin-bottom:8px;flex-wrap:wrap">'
-    + '<div><span style="font-size:26px;font-weight:800;color:var(--lime,#B5D334)">' + ai + '</span>'
-    + '<span style="font-size:12px;color:#999;margin-left:8px">AI generations (each is a paid model call)</span></div>'
-    + '<div style="flex:1"></div><div style="font-size:12px;color:#999">' + plural_(rows.length, 'action') + ' total</div></div>'
-    + items;
+  el.innerHTML = `<div class="action-totals">
+    <span><b>${stats.recent}</b> in the last 4 weeks · ${plural_(stats.sessions, 'recorded session')}</span>
+    ${stats.unlinked ? '<span>' + plural_(stats.unlinked, 'recent action') + ' without a session ID</span>' : ''}
+    <span>${plural_(stats.total, 'action')} total</span>
+    <span>${plural_(stats.picker, 'picker submission event')} all-time</span>
+  </div>
+  <table class="action-table">
+    <thead><tr><th scope="col">Action</th><th scope="col">4 weeks</th><th scope="col">All-time</th><th scope="col">Last seen</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
 }
 
 /* ---------- Tools teachers used or planned to try ---------- */
@@ -870,10 +992,15 @@ function renderToolRankings(scope){
   const m = window._analyticsModel; if(!m) return;
   const mostId = 'rankings-most-used-chart';
   const host = document.getElementById(mostId);
+  const showIntent = !(m.unavailable && m.unavailable.intent);
   const tools = amToolUsage(m, scope).slice(0, 12);
   if(!tools.length){
     disposeChart_(mostId);
-    if(host){ host.style.height = ''; host.innerHTML = '<div class="empty-msg">No "going to try" or "used" clicks yet for this campus.</div>'; }
+    if(host){
+      host.style.height = '';
+      host.innerHTML = showIntent ? '<div class="empty-msg">No "going to try" or "used" clicks yet for this campus.</div>'
+                                  : '<div class="empty-msg">No "used" clicks for this campus. Intent data unavailable.</div>';
+    }
   } else {
     const labels = tools.map(t => t.tool);
     const base = chartBase_();
@@ -895,6 +1022,10 @@ function renderToolRankings(scope){
           itemStyle: { color: ANALYTICS_PALETTE.gold, borderRadius: [0, 4, 4, 0] }, data: tools.map(t => t.intents) }
       ]
     });
+    if(!showIntent){
+      opt.series.pop();
+      opt.legend.data = opt.series.map(x => x.name);
+    }
     if(host) host.style.height = Math.max(200, labels.length * 26 + 50) + 'px';
     mountChart_(mostId, opt);
   }
@@ -907,9 +1038,9 @@ function renderToolRankings(scope){
   deadEl.innerHTML = dead.length
     ? dead.map(t => `<div class="dead-row">
         <div class="dead-tool">${esc(t.tool)}</div>
-        <div class="dead-sub">Suggested ${t.suggested}× · Used ${t.used}×</div>
+        <div class="dead-sub">Suggested ${t.suggested}× · ${plural_(t.used, 'use click')}</div>
       </div>`).join('')
-    : '<div class="empty-msg">Every tool that is suggested often also gets used.</div>';
+    : '<div class="empty-msg">No tools meet this filter.</div>';
 }
 
 /* ---------- Top 10 unit pages ---------- */

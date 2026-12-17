@@ -303,10 +303,11 @@ function showAccessDenied(email){
   el.style.display='flex';
 }
 
-// '#shoutouts' -> 'shoutouts'; anything else -> 'dashboard'. Only known tabs, so a link cannot inject.
+// Only supported links can change the start tab after sign-in.
 function studioStartTab_(hash){
   const t=String(hash||'').replace(/^#/,'').toLowerCase();
-  return ['shoutouts'].indexOf(t)>-1 ? t : 'dashboard';
+  if(t==='analytics') return 'live';
+  return t==='shoutouts' ? t : 'dashboard';
 }
 
 async function loadFromDrive(){

@@ -219,9 +219,6 @@
 .step-lbl{font-size:10px;color:var(--dim);text-transform:uppercase;font-weight:700;letter-spacing:1.2px;margin-bottom:6px}
 .step-num{font-size:28px;font-weight:900;line-height:1.1}
 .step-sub{font-size:11px;color:var(--text);margin-top:4px}
-.step-hint{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.4}
-.step-arrow{align-self:center;color:var(--dim);font-size:18px}
-@media (max-width:600px){.step-arrow{display:none}}
 
 /* Dead suggestions list */
 .dead-list{font-size:12px;color:var(--dim);line-height:1.6}
@@ -588,4 +585,85 @@
   .tc-layout{grid-template-columns:minmax(0,1fr)}
   .tc-list{max-height:260px;position:static}
   .tc-feat-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Local, plain-text weekly update */
+#live-weekly-update{padding:10px 18px}
+#live-weekly-update summary{height:auto;padding:6px 0;cursor:pointer;color:var(--text);font-size:14px;font-weight:700;line-height:1.6}
+#live-weekly-update summary::marker{color:var(--lime)}
+#live-weekly-update summary span,#weekly-copy-status{color:#bbb;font-size:12px;font-weight:500}
+#live-weekly-update summary span{display:inline-block;margin-left:6px}
+#weekly-preview{display:block;box-sizing:border-box;width:100%;margin:8px 0 10px;padding:12px;resize:vertical;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:13px;line-height:1.5}
+#live-weekly-update :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#live-weekly-update .weekly-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+#btn-copy-weekly{color:var(--lime)}
+@media(max-width:700px){
+  #live-weekly-update summary{min-height:44px}
+  #live-weekly-update summary span{display:block;margin-left:16px}
+  #weekly-preview{height:16em}
+}
+
+
+/* Live Analytics overview and engagement */
+.analytics-intro,.engagement-heading,.action-totals{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:12px
+}
+.analytics-intro strong,.engagement-heading h3{font-size:16px;line-height:1.35;margin:0}
+.analytics-intro span,.action-totals,.analytics-card .card-hint{font-size:12px;color:#b8b8bf}
+#live-content .insights-grid{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}
+#live-content .insight-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#live-content .insight-card .insight-head,#live-content .insight-card .insight-body{margin:0}
+#live-content .insight-action{margin-top:auto}
+#live-content .insight-body{color:#ccc;line-height:1.55}
+#live-content .kpi-lbl,#live-content .kpi-sub,#live-content .step-lbl{color:#b8b8bf}
+@media(min-width:1101px){#live-kpi-strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:1100px){#live-kpi-strip{grid-template-columns:repeat(6,minmax(0,1fr))}#live-kpi-strip>*{grid-column:span 2}#live-kpi-strip>:nth-child(-n+2){grid-column:span 3}}
+.engagement-heading{justify-content:space-between}
+.engagement-heading select{width:auto;max-width:100%;font:inherit;font-size:13px;color:#eee;background:var(--card2);padding:8px 10px;border:1px solid #505050;border-radius:8px}
+#live-content [id^="engagement-"]{scroll-margin-top:80px}
+#live-content :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.plan-items{list-style:none;margin:0;padding:0}
+.plan-items li{display:grid;grid-template-columns:1fr 1fr minmax(112px,auto);gap:18px;border-top:1px solid var(--border);padding:12px 0;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+.plan-items li>div:last-child{text-align:right;color:#f7cb72}
+.plan-items small{display:block;font-size:12px;color:#bbb}
+.plan-history summary{cursor:pointer;padding:12px 0 2px;border-top:1px solid var(--border);font-size:13px;color:#c5b7fe;font-weight:600}
+.plan-history[open] summary{padding-bottom:12px}
+.action-totals{border-radius:8px;background:var(--card2);padding:10px 14px;line-height:1.4}
+.action-totals b{font-size:19px;margin-right:3px;color:var(--lime)}
+.action-totals span:first-child{color:#eee}
+.action-table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px;color:#eee}
+.action-table th,.action-table td{padding:10px 6px;border-bottom:1px solid var(--border);text-align:right;line-height:1.45;overflow-wrap:anywhere}
+.action-table th:first-child{text-align:left;width:39%;padding-left:0}
+.action-table th:nth-child(2){width:32%}
+.action-table th:nth-child(3){width:12%}
+.action-table th:last-child,.action-table td:last-child{padding-right:0}
+.action-table th{font-weight:600}
+.action-table thead th,.action-table td:last-child{color:#bbb;font-size:12px}
+.action-table tbody tr:last-child>*{border:0}
+.action-table td small{display:block;font-size:11px;color:#bbb}
+.action-meter{display:flex;align-items:center;justify-content:flex-end;gap:12px;color:var(--lime);font-weight:700}
+.action-meter span{width:calc(100% - 48px);margin-right:auto;background:#333;border-radius:5px}
+.action-meter i{display:block;height:7px;border-radius:5px;background:var(--lime)}
+@media(max-width:900px){
+  .engagement-heading select{min-height:44px}
+  .plan-history summary{min-height:44px}
+  #live-content .step-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #live-content .analytics-card,#live-kpi-strip .kpi-card,#live-steps .step-box{padding:12px}
+  #live-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #live-kpi-strip>:nth-child(3){grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #live-kpi-strip>:nth-child(3)>*{margin:0}
+  #live-kpi-strip .kpi-num{font-size:26px}
+  #live-content .kpi-lbl,#live-content .step-lbl{letter-spacing:.35px;line-height:1.5}
+  .plan-items li{grid-template-columns:minmax(0,1fr);gap:5px}
+  .plan-items li>div:last-child{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;flex-wrap:wrap}
+  .action-table{font-size:12px}
+  .action-table th,.action-table td{padding:9px 3px}
+  .action-table th:first-child{width:41%}
+  .action-table th:nth-child(2){width:18%}
+  .action-table th:nth-child(3){width:16%}
+  .action-table thead th,.action-table td:last-child{font-size:11px}
+  .action-meter span{display:none}
+  .action-totals{gap:4px 12px}
 }

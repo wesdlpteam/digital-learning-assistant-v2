@@ -58,25 +58,32 @@ function amYear(v) {
 
 /* ---------- Time ---------- */
 
-// Wall-clock parts in `tz` to a real instant. Treat the parts as UTC, see
-// what that instant reads as in tz, and subtract the difference.
+// The sheet contains wall clocks. Reuse one formatter per zone across all
+// rows and verify the offset at the candidate instant, including on DST days.
+var AM_ZONE_FORMATS = Object.create(null);
 function amInstantInTz(year, month, day, hour, min, sec, tz) {
-  var asIfUtc = Date.UTC(year, month - 1, day, hour, min, sec);
-  try {
-    var dtf = new Intl.DateTimeFormat('en-CA', {
-      timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit',
+  var wall = Date.UTC(year, month - 1, day, hour, min, sec);
+  var date = new Date(wall);
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day ||
+      hour > 23 || min > 59 || sec > 59) return null;
+  var dtf = AM_ZONE_FORMATS[tz];
+  if (!dtf) {
+    dtf = AM_ZONE_FORMATS[tz] = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
+  }
+  var candidate = wall;
+  for (var attempt = 0; attempt < 3; attempt++) {
     var p = {};
-    dtf.formatToParts(new Date(asIfUtc)).forEach(function (x) {
+    dtf.formatToParts(new Date(candidate)).forEach(function (x) {
       if (x.type !== 'literal') p[x.type] = parseInt(x.value, 10);
     });
-    if (p.hour === 24) p.hour = 0;
-    var inTz = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-    return new Date(asIfUtc - (inTz - asIfUtc));
-  } catch (_) {
-    return new Date(year, month - 1, day, hour, min, sec);
+    var shown = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+    if (shown === wall) return new Date(candidate);
+    candidate += wall - shown;
   }
+  return null; // A wall time skipped at the spring transition has no instant.
 }
 
 // What the Sheets API can hand back for a timestamp cell:
@@ -145,10 +152,11 @@ function amVisits(pageViews) {
   var bySession = Object.create(null);
   pageViews.forEach(function (v) {
     var s = bySession[v.session];
-    if (!s) s = bySession[v.session] = { session: v.session, ts: v.ts, pages: 0, campusCounts: Object.create(null), teams: Object.create(null), hasTeamPage: false };
+    if (!s) s = bySession[v.session] = { session: v.session, ts: v.ts, pages: 0, campusCounts: Object.create(null), teams: Object.create(null), hasTeamPage: false, hasUnit: false };
     if (v.ts < s.ts) s.ts = v.ts;
     s.pages++;
     if (v.campus) s.campusCounts[v.campus] = (s.campusCounts[v.campus] || 0) + 1;
+    if (v.isUnit) s.hasUnit = true;
     if (v.isTeamPage) { s.hasTeamPage = true; s.teams[amTeamKey(v.campus, v.year)] = true; }
   });
   return Object.keys(bySession).map(function (k) {
@@ -159,7 +167,7 @@ function amVisits(pageViews) {
     }).forEach(function (c) {
       if (s.campusCounts[c] > bestN) { best = c; bestN = s.campusCounts[c]; }
     });
-    return { session: s.session, ts: s.ts, pages: s.pages, campus: best, hasTeamPage: s.hasTeamPage, teams: Object.keys(s.teams) };
+    return { session: s.session, ts: s.ts, pages: s.pages, campus: best, hasTeamPage: s.hasTeamPage, hasUnit: s.hasUnit, teams: Object.keys(s.teams) };
   }).sort(function (a, b) { return a.ts - b.ts; });
 }
 
@@ -232,6 +240,7 @@ function buildAnalyticsModel(raw, opts) {
   return {
     tz: tz,
     now: opts.now ? new Date(opts.now) : new Date(),
+    unavailable: opts.unavailable || { intent: false, interactions: false },
     analyticsRows: amDataRows(raw.analytics).length,
     pageViews: pageViews,
     visits: amVisits(pageViews),
@@ -262,7 +271,7 @@ function amCompare(cur, prev) {
 }
 
 // Every team in the universe, plus any team seen in the data but missing
-// from it, with its latest activity (unit-page view, intent or used click).
+// from it, with its latest activity (year-level or unit view, intent or used click).
 function amTeamActivity(model) {
   var map = Object.create(null);
   function touch(campus, year, ts, field) {
@@ -301,6 +310,7 @@ function amHeadline(model) {
   return {
     windowDays: AM_WINDOW_DAYS,
     visits: block(model.visits),
+    unitVisits: block(model.visits.filter(function (v) { return v.hasUnit; })),
     intents: block(model.intents),
     used: block(model.used),
     teamsActive: { cur: active, total: teams.length }
@@ -410,6 +420,7 @@ function amSteps(model) {
   }
   return {
     visits: pair(model.visits),
+    unitVisits: pair(model.visits.filter(function (v) { return v.hasUnit; })),
     teamVisits: pair(model.visits.filter(function (v) { return v.hasTeamPage; })),
     intents: pair(model.intents),
     used: pair(model.used)
@@ -441,4 +452,63 @@ function amOpenIntents(model, minAgeDays) {
   var cutoff = model.now.getTime() - (minAgeDays == null ? 7 : minAgeDays) * AM_DAY_MS;
   var paired=amPlanPairs(model);
   return model.intents.filter(function(e){return e.ts && +e.ts<=cutoff && !paired.has(e);});
+}
+
+// Pair across the full history first, then group unmatched clicks for coaching.
+// Keep plans older than six weeks out of the current list.
+function amPlanGroups(model, campus) {
+  var c = campus && campus !== 'all' ? amCampus(campus) : null;
+  var cutoff = +model.now - AM_QUIET_DAYS * AM_DAY_MS;
+  var groups = { recent: new Map(), older: new Map() };
+  amOpenIntents(model, 7).forEach(function (e) {
+    if (c && e.campus !== c) return;
+    var list = +e.ts < cutoff ? groups.older : groups.recent;
+    var item = list.get(e.sig);
+    if (!item) {
+      item = { team: e.team, tool: e.tool, theme: e.theme, phase: e.phase, count: 0, latest: e.ts };
+      list.set(e.sig, item);
+    }
+    item.count++;
+    if (e.ts > item.latest) item.latest = e.ts;
+  });
+  function sorted(list) {
+    return Array.from(list.values()).sort(function (a,b) { return b.latest - a.latest || a.team.localeCompare(b.team); });
+  }
+  return { recent: sorted(groups.recent), older: sorted(groups.older) };
+}
+
+// A picker event records a click. Requests can fail, hit a cache, or emit
+// multiple events. Use event times rather than row position for backfills.
+function amActionStats(model, campus) {
+  var c = campus && campus !== 'all' ? amCampus(campus) : null;
+  var from = amWindowFrom(model, 1);
+  var byKind = new Map(), sessions = new Set();
+  var stats = { total: 0, recent: 0, picker: 0, kinds: [], unlinked: 0 };
+  model.interactions.forEach(function (e) {
+    if (c && e.campus !== c) return;
+    var item = byKind.get(e.kind);
+    if (!item) {
+      item = { kind: e.kind, total: 0, recent: 0, latest: null, sessions: new Set() };
+      byKind.set(e.kind, item);
+    }
+    item.total++;
+    stats.total++;
+    if (/^tech_picker_(generate|regen|custom)$/.test(e.kind)) stats.picker++;
+    if (e.ts && e.ts >= from && e.ts <= model.now) {
+      item.recent++;
+      stats.recent++;
+      if (e.session) {
+        item.sessions.add(e.session);
+        sessions.add(e.session);
+      } else stats.unlinked++;
+    }
+    if (e.ts && (!item.latest || e.ts > item.latest)) item.latest = e.ts;
+  });
+  stats.sessions = sessions.size;
+  stats.kinds = Array.from(byKind.values(), function (item) {
+    return { kind: item.kind, total: item.total, recent: item.recent, latest: item.latest, sessions: item.sessions.size };
+  }).sort(function (a,b) {
+    return b.recent - a.recent || b.total - a.total || a.kind.localeCompare(b.kind);
+  });
+  return stats;
 }
