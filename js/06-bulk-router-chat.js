@@ -385,16 +385,31 @@ function getIssues(){
   return {incomplete,banned,duplicates,offWhitelist,missingPlanner,ageMismatch,toolMismatch,quoteCorrupt};
 }
 
+// One line in the Dashboard's issue list. Used for the full list and when a number card filters it.
+function issueRowHTML({e,idx,type,detail}){
+  const badgeBg={'banned':'#FF8080','incomplete':'#F5A623','duplicate':'#9B8BFF','offwhitelist':'#60B8F0','missingplanner':'#D4A017','agemismatch':'#E85D9B','toolmismatch':'#5EEAD4','quotecorrupt':'#F0A35E'}[type]||'#888';
+  const badgeCol={'banned':'#111','incomplete':'#111','duplicate':'#fff','offwhitelist':'#111','missingplanner':'#111','agemismatch':'#111','toolmismatch':'#111','quotecorrupt':'#111'}[type]||'#fff';
+  const label={'banned':'banned','incomplete':'no planner','duplicate':'duplicate','offwhitelist':'off-list','missingplanner':'no summary','agemismatch':'year level','toolmismatch':'tool mismatch','quotecorrupt':'scrambled quotes'}[type]||type;
+  return `<div class="row" onclick="openEntry(${idx})">
+    <span style="font-size:11px;padding:4px 11px;border-radius:20px;background:${badgeBg};color:${badgeCol};font-weight:800;letter-spacing:.3px;flex-shrink:0">${label}</span>
+    <span style="font-size:13px;color:#9ab89a;width:110px;flex-shrink:0">${esc(e.ca)}</span>
+    <span style="font-size:13px;color:var(--gold);font-weight:700;width:70px;flex-shrink:0">${esc(e.yl)}</span>
+    <span style="flex:1;font-size:14px;font-weight:600;color:var(--text)"><button type="button" class="row-open" aria-label="Open ${esc(e.th)}, ${esc(e.ca)} ${esc(e.yl)}">${esc(e.th)}</button></span>
+    <span style="font-size:11px;color:var(--dim)">${detail}</span>
+    <span style="color:var(--dim)">›</span>
+  </div>`;
+}
+
 function filterIssueType(label){
   
-  const map={'banned':'banned','off whitelist':'offwhitelist','duplicates':'duplicate','no planner':'incomplete','no planner summary':'missingplanner','wrong year level':'agemismatch','tool mismatch':'toolmismatch'};
+  const map={'banned tools':'banned','off whitelist':'offwhitelist','duplicates':'duplicate','no planner':'incomplete','no planner summary':'missingplanner','wrong year level':'agemismatch','tool mismatch':'toolmismatch'};
   const type=map[label];
   const el=document.getElementById('issues-list');
   if(!el) return;
   const all=window._ALL_ISSUES||[];
   const filtered=type?all.filter(i=>i.type===type):all;
   el.innerHTML=filtered.length
-    ?filtered.map(iss=>issueRowHTML(iss)).join('')
+    ?filtered.map(issueRowHTML).join('')
     :'<div style="padding:20px;color:var(--dim);text-align:center">No issues of this type ✓</div>';
   el.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -514,7 +529,7 @@ function renderDashboard(){
     {label:'tool mismatch',val:toolMismatch.length,bg:toolMismatch.length>0?'#5EEAD4':'#1a1a1a',col:toolMismatch.length>0?'#111':'#888'},
     {label:'no planner summary',val:missingPlanner.length,bg:missingPlanner.length>0?'#D4A017':'#1a1a1a',col:missingPlanner.length>0?'#111':'#888'},
   ];
-  document.getElementById('stat-cards').innerHTML=statDefs.map(({label,val,bg,col})=>`<div class="stat-card" style="background:${bg};border-color:transparent;cursor:pointer" onclick="filterIssueType('${label}')"><div class="stat-num" style="color:${col}">${val}</div><div class="stat-lbl" style="color:${col}">${label}</div></div>`).join('');
+  document.getElementById('stat-cards').innerHTML=statDefs.map(({label,val,bg,col})=>`<button type="button" class="stat-card" style="background:${bg};border-color:transparent;cursor:pointer" onclick="filterIssueType('${label}')"><span class="stat-num" style="color:${col}">${val}</span> <span class="stat-lbl" style="color:${col}">${label}</span></button>`).join('');
 
   const all=[
     ...banned,
@@ -559,19 +574,7 @@ function renderDashboard(){
     }
   }
   document.getElementById('issues-list').innerHTML=all.length
-    ? all.map(({e,idx,type,detail})=>{
-        const badgeBg={'banned':'#FF8080','incomplete':'#F5A623','duplicate':'#9B8BFF','offwhitelist':'#60B8F0','missingplanner':'#D4A017','agemismatch':'#E85D9B','toolmismatch':'#5EEAD4','quotecorrupt':'#F0A35E'}[type]||'#888';
-        const badgeCol={'banned':'#111','incomplete':'#111','duplicate':'#fff','offwhitelist':'#111','missingplanner':'#111','agemismatch':'#111','toolmismatch':'#111','quotecorrupt':'#111'}[type]||'#fff';
-        const label={'banned':'banned','incomplete':'no planner','duplicate':'duplicate','offwhitelist':'off-list','missingplanner':'no planner','agemismatch':'year level','toolmismatch':'tool mismatch','quotecorrupt':'scrambled quotes'}[type]||type;
-        return `<div class="row" onclick="openEntry(${idx})">
-          <span style="font-size:11px;padding:4px 11px;border-radius:20px;background:${badgeBg};color:${badgeCol};font-weight:800;letter-spacing:.3px;flex-shrink:0">${label}</span>
-          <span style="font-size:13px;color:#9ab89a;width:110px;flex-shrink:0">${esc(e.ca)}</span>
-          <span style="font-size:13px;color:var(--gold);font-weight:700;width:70px;flex-shrink:0">${esc(e.yl)}</span>
-          <span style="flex:1;font-size:14px;font-weight:600;color:var(--text)">${esc(e.th)}</span>
-          <span style="font-size:11px;color:var(--dim)">${detail}</span>
-          <span style="color:var(--dim)">›</span>
-        </div>`;
-      }).join('')
+    ? all.map(issueRowHTML).join('')
     : '<div style="text-align:center;padding:24px;color:var(--dim);font-size:13px">No issues found ✓</div>';
 }
 
@@ -1163,7 +1166,7 @@ function renderBrowse(){
       <span style="font-size:13px;color:#9ab89a;width:110px;flex-shrink:0">${esc(e.ca)}</span>
       <span style="font-size:13px;color:var(--gold);font-weight:700;width:70px;flex-shrink:0">${esc(e.yl)}</span>
       <span style="flex:1;font-size:14px;font-weight:700;color:var(--text);min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        <span style="overflow:hidden;text-overflow:ellipsis">${esc(e.th)}</span>${tick}
+        <button type="button" class="row-open" aria-label="Open ${esc(e.th)}, ${esc(e.ca)} ${esc(e.yl)}">${esc(e.th)}</button>${tick}
       </span>
       <button class="human-verified-btn ${verified?'verified':''}" title="${btnTitle}" onclick="event.stopPropagation();toggleHumanVerified(${idx});return false;">${btnText}</button>
       <span style="font-size:13px;color:#9ab89a;min-width:52px;text-align:right">${getSugs(e).length}/6 ›</span>

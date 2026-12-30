@@ -471,7 +471,7 @@
   .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px}
   .stat-card{padding:14px;border-radius:12px}
   .stat-num{font-size:32px;letter-spacing:-1px}
-  .stat-lbl{font-size:10px;line-height:1.35}
+  .stat-lbl{font-size:11px;line-height:1.35}
   .kpi-strip{grid-template-columns:minmax(0,1fr)}
 
   .setup-center{padding:28px 18px}
@@ -667,3 +667,8 @@
   .action-meter span{display:none}
   .action-totals{gap:4px 12px}
 }
+/* Menu items, number cards and unit names are real buttons, so the keyboard reaches them. */
+button.nav-item{width:100%;text-align:left;font-family:inherit;line-height:inherit;background:transparent;border:0}
+button.stat-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;font-family:inherit;line-height:inherit;text-align:left}
+.row-open,.row .row-open{min-width:0;min-height:0;max-width:100%;padding:4px 0;margin:-4px 0;background:none;border:0;border-radius:4px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.nav-item:focus-visible,.stat-card:focus-visible,.row-open:focus-visible{outline:3px solid var(--lime);outline-offset:3px}

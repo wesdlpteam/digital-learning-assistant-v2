@@ -1255,6 +1255,7 @@ function libToggleSection(key){
   const open = body.style.display !== 'none';
   body.style.display = open ? 'none' : 'block';
   if(arrow) arrow.style.transform = open ? '' : 'rotate(180deg)';
+  document.getElementById(`lib-${key}-open`)?.setAttribute('aria-expanded', String(!open));
 }
 
 function libSlugToTitle(slug){
@@ -1485,7 +1486,7 @@ function renderLibraries(){
     <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
       <div onclick="libToggleSection('${esc(key)}')" style="display:flex;align-items:center;gap:10px;padding:18px 24px;cursor:pointer;user-select:none;background:var(--card)">
         <span style="font-size:18px">${meta.icon}</span>
-        <span style="font-size:15px;font-weight:800;color:var(--text);flex:1">${esc(meta.name)}</span>
+        <span style="font-size:15px;font-weight:800;color:var(--text);flex:1"><button type="button" class="row-open" id="lib-${esc(key)}-open" aria-expanded="false" aria-controls="lib-${esc(key)}-body">${esc(meta.name)}</button></span>
         <span style="font-size:11px;color:var(--dim);font-weight:700">${lessons.length} lesson${lessons.length!==1?'s':''}</span>
         ${!isBuiltIn ? `<button class="btn-sm" onclick="event.stopPropagation();deleteLibrary('${esc(key)}')" style="color:#FF8080;font-size:11px;padding:3px 10px">Delete Library</button>` : ''}
         <span id="lib-${esc(key)}-arrow" style="font-size:14px;color:var(--dim);transition:transform .2s">▼</span>

@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect width='32' height='32' rx='8' fill='none' stroke='%23D4A017' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23D4A017' text-anchor='middle' letter-spacing='-1'%3EW%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23C5E84A'/%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<link rel="stylesheet" href="css/studio.css?v=5.98">
-<link rel="stylesheet" href="css/practice.css?v=5.98">
+<link rel="stylesheet" href="css/studio.css?v=5.100">
+<link rel="stylesheet" href="css/practice.css?v=5.100">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -27,30 +27,30 @@
 <!-- SIDEBAR -->
 <div id="sidebar" role="navigation" aria-label="Studio sections">
   <div id="logo">DLA Studio</div>
-  <div class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard',this)">
-    <span>◈</span><span class="nav-label"> Dashboard</span>
-  </div>
-  <div class="nav-item" data-tab="browse" onclick="switchTab('browse',this)">
-    <span>⊞</span><span class="nav-label"> Browse</span>
-  </div>
-  <div class="nav-item" data-tab="audit" onclick="switchTab('audit',this)">
-    <span>◎</span><span class="nav-label"> Audit</span>
-  </div>
+  <button type="button" class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard',this)" aria-current="page">
+    <span aria-hidden="true">◈</span><span class="nav-label"> Dashboard</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="browse" onclick="switchTab('browse',this)">
+    <span aria-hidden="true">⊞</span><span class="nav-label"> Browse</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="audit" onclick="switchTab('audit',this)">
+    <span aria-hidden="true">◎</span><span class="nav-label"> Audit</span>
+  </button>
   <button type="button" class="nav-item pr-nav" data-tab="practice" onclick="switchTab('practice',this)">
     <span aria-hidden="true">▤</span><span class="nav-label"> Lesson review</span>
   </button>
-  <div class="nav-item" data-tab="tools" onclick="switchTab('tools',this)">
-    <span>⚡</span><span class="nav-label"> Bulk</span>
-  </div>
-  <div class="nav-item" data-tab="libraries" onclick="switchTab('libraries',this)">
-    <span>📚</span><span class="nav-label"> Libraries</span>
-  </div>
-  <div class="nav-item" data-tab="live" onclick="switchTab('live',this)">
-    <span>◉</span><span class="nav-label"> Analytics</span>
-  </div>
-  <div class="nav-item" data-tab="shoutouts" onclick="switchTab('shoutouts',this)">
-    <span>📣</span><span class="nav-label"> Shoutouts</span>
-  </div>
+  <button type="button" class="nav-item" data-tab="tools" onclick="switchTab('tools',this)">
+    <span aria-hidden="true">⚡</span><span class="nav-label"> Bulk</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="libraries" onclick="switchTab('libraries',this)">
+    <span aria-hidden="true">📚</span><span class="nav-label"> Libraries</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="live" onclick="switchTab('live',this)">
+    <span aria-hidden="true">◉</span><span class="nav-label"> Analytics</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="shoutouts" onclick="switchTab('shoutouts',this)">
+    <span aria-hidden="true">📣</span><span class="nav-label"> Shoutouts</span>
+  </button>
 
   <div id="sidebar-footer">
     <div style="width:38px;height:38px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;flex-shrink:0">
@@ -759,20 +759,20 @@
 
 <!-- ?v=APP_VERSION cache-busts the code files. Bump this to match APP_VERSION
      in js/00-config-state-utils.js on every deploy so browsers fetch fresh code. -->
-<script src="js/00-config-state-utils.js?v=5.98"></script>
-<script src="js/01-inventory-helpers.js?v=5.98"></script>
-<script src="js/02-ui-load-navigation.js?v=5.98"></script>
-<script src="js/03-analytics-model.js?v=5.98"></script>
-<script src="js/04-audit-analytics-live.js?v=5.98"></script>
-<script src="js/05-bulk-setup-libraries.js?v=5.98"></script>
-<script src="js/06-bulk-router-chat.js?v=5.98"></script>
-<script src="js/07-bulk-actions.js?v=5.98"></script>
-<script src="js/09-legacy-restored.js?v=5.98"></script>
-<script src="js/08-export-sync-hotfixes.js?v=5.98"></script>
-<script src="js/10-shoutouts.js?v=5.98"></script>
-<script src="js/11-tool-cards.js?v=5.98"></script>
-<script src="js/dla-practice.js?v=5.98"></script>
-<script src="js/tool-access.js?v=5.98"></script>
-<script src="js/12-practice.js?v=5.98"></script>
+<script src="js/00-config-state-utils.js?v=5.100"></script>
+<script src="js/01-inventory-helpers.js?v=5.100"></script>
+<script src="js/02-ui-load-navigation.js?v=5.100"></script>
+<script src="js/03-analytics-model.js?v=5.100"></script>
+<script src="js/04-audit-analytics-live.js?v=5.100"></script>
+<script src="js/05-bulk-setup-libraries.js?v=5.100"></script>
+<script src="js/06-bulk-router-chat.js?v=5.100"></script>
+<script src="js/07-bulk-actions.js?v=5.100"></script>
+<script src="js/09-legacy-restored.js?v=5.100"></script>
+<script src="js/08-export-sync-hotfixes.js?v=5.100"></script>
+<script src="js/10-shoutouts.js?v=5.100"></script>
+<script src="js/11-tool-cards.js?v=5.100"></script>
+<script src="js/dla-practice.js?v=5.100"></script>
+<script src="js/tool-access.js?v=5.100"></script>
+<script src="js/12-practice.js?v=5.100"></script>
 </body>
 </html>

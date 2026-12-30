@@ -606,8 +606,8 @@ async function gradeSuggestionLive(entry, sugIdx, t, d) {
 
 function switchTab(tab,btn){
   closeStudioDrawer();
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{ n.classList.remove('active'); n.removeAttribute('aria-current'); });
+  if(btn){ btn.classList.add('active'); btn.setAttribute('aria-current','page'); }
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   const panel=document.getElementById('panel-'+tab);
   if(panel) panel.classList.add('active');
