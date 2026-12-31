@@ -2554,7 +2554,7 @@ async function refreshAllPlannerContext(){
   }
   function bulkQAReplaceScopeOptions_(){
     return [
-      ['All planners','All planners (Surgeon-style)'],
+      ['All planners','All planners'],
       ['Prep','Prep'],['Year 1','Year 1'],['Year 2','Year 2'],['Year 3','Year 3'],['Year 4','Year 4'],['Year 5','Year 5'],['Year 6','Year 6']
     ].map(x => bulkQAOptionTag_(x[0], x[1])).join('');
   }
@@ -2722,7 +2722,7 @@ async function refreshAllPlannerContext(){
             <select id="bulk-qa-replace-scope" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
               ${bulkQAReplaceScopeOptions_()}
             </select>
-            <div style="font-size:10px;color:var(--dim);margin:-3px 0 7px;line-height:1.35">Choose <strong>All planners</strong> for the old Surgeon-style remove-everywhere workflow.</div>
+            <div style="font-size:10px;color:var(--dim);margin:-3px 0 7px;line-height:1.35">Choose <strong>All planners</strong> to replace the tool everywhere it is used.</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn-sm" onclick="bulkQuickActionFill('replace')">Fill prompt</button>
               <button type="button" class="btn-sm" onclick="bulkQuickActionSend('replace')" style="color:var(--lime);border-color:var(--lime)">Draft now</button>
