@@ -149,3 +149,25 @@ function invColumnsHtml_(cols, rowFn){
     + '<div class="inv-col">' + cols.right.map(rowFn).join('') + '</div>';
 }
 
+// "Find a tool" above the whitelist. It only hides rows on screen. The list itself is never changed.
+function invFindTools_(){
+  const box = document.getElementById('inv-find'), note = document.getElementById('inv-find-note');
+  if(!box) return;
+  const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const wanted = plain(box.value);
+  let shown = 0;
+  document.querySelectorAll('#inv-whitelist-pills .inv-row').forEach(row => {
+    const pick = row.querySelector('[data-inv-age-tool]');
+    const match = plain(pick && pick.getAttribute('data-inv-age-tool')).includes(wanted);
+    row.classList.toggle('inv-hidden', !match);
+    if(match) shown++;
+  });
+  if(note) note.textContent = !wanted ? '' : shown ? shown + (shown === 1 ? ' tool found' : ' tools found') : 'No tool with that name is on the whitelist. To add it, use the box above.';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const box = document.getElementById('inv-find'), list = document.getElementById('inv-whitelist-pills');
+  if(!box || !list) return;
+  box.addEventListener('input', invFindTools_);
+  // The list is redrawn after every change, so search it again each time.
+  new MutationObserver(invFindTools_).observe(list, { childList: true });
+});
