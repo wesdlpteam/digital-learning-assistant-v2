@@ -680,3 +680,13 @@ details.sug>summary:focus-visible{outline:3px solid var(--lime);outline-offset:-
 details.sug>.sug-desc{padding:0 22px 20px}
 /* The chosen filter on the analytics screens. */
 .growth-bucket.active,.growth-campus.active,.audit-campus.active{background:var(--lime);color:#111;border-color:var(--lime)}
+/* Bulk: the title of each folding card is easy to scan, and every card is laid out the same way. */
+#panel-tools>.card>.bulk-card-header .label{font-size:13px;letter-spacing:.8px;color:var(--text)}
+#panel-tools>.card>.bulk-card-header .bulk-collapse-state{font-size:11px;color:#aaa}
+#panel-tools>.card>.bulk-card-header:has(>p){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#panel-tools>.card>.bulk-card-header>p{order:9;flex-basis:100%}
+#panel-tools>.card>.bulk-card-header:focus-visible{outline:3px solid var(--lime);outline-offset:-4px;border-radius:12px}
+@media(max-width:600px){
+  #panel-tools>.card>.bulk-card-header .bulk-collapse-state{order:1}
+  #panel-tools>.card>.bulk-card-header>:is(button,#inv-count,#inv-save-status){order:2}
+}
