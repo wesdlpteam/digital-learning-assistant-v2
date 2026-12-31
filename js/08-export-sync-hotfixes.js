@@ -714,6 +714,13 @@ function clearSession(){
   };
   window.invAddTool = invAddTool;
 
+  // Removing saves at once and forgets the tool's year levels, so ask first.
+  function invRemoveQuestion_(list, tool){
+    if(list === 'banned') return `Remove "${tool}" from the banned list?\n\nThis saves straight away.`;
+    const years = ageRangeLabel(getToolAgeRange(tool));
+    return `Remove "${tool}" from the whitelist?\n\nThe AI will stop suggesting it. Ideas already written stay as they are. This saves straight away.\n\nIts year levels (${years}) are forgotten too, so set them again if you add it back.`;
+  }
+
   invRemoveTool = function patchedInvRemoveTool(listKey, tool){
     const safeList = listKey === 'banned' ? 'banned' : 'approved';
     invEnsureShape();
@@ -800,7 +807,9 @@ function clearSession(){
       const removeBtn = e.target && e.target.closest ? e.target.closest('[data-inv-remove]') : null;
       if(removeBtn){
         e.preventDefault(); e.stopPropagation(); if(e.stopImmediatePropagation) e.stopImmediatePropagation();
-        invRemoveTool(removeBtn.getAttribute('data-inv-remove'), removeBtn.getAttribute('data-inv-tool'));
+        const list = removeBtn.getAttribute('data-inv-remove'), tool = removeBtn.getAttribute('data-inv-tool');
+        if(!confirm(invRemoveQuestion_(list, tool))) return false;
+        invRemoveTool(list, tool);
         return false;
       }
       const editNoteBtn = e.target && e.target.closest ? e.target.closest('[data-inv-edit-note]') : null;
