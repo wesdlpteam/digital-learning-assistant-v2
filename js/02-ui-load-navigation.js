@@ -108,6 +108,37 @@ function setStatus(msg,type,html){
   const el=document.getElementById('status-bar'); if(!el) return;
   if(html){ el.innerHTML=msg; } else { el.textContent=msg; }
   el.style.color=type==='error'?'#f87171':type==='loading'?'#fbbf24':'#34d399';
+  showAwayStatus_(el,type);
+}
+
+// The status line sits at the top of the page. When it is scrolled out of sight, the same
+// message shows in a small box at the bottom of the screen, so a failed save is never missed.
+let AWAY_STATUS=null;
+function statusLineInSight_(line){
+  return line.getBoundingClientRect().bottom > (window.innerWidth<=900 ? 60 : 0); // the phone header covers the top 60 pixels
+}
+function hideAwayStatus_(){
+  if(!AWAY_STATUS) return;
+  clearTimeout(AWAY_STATUS.timer);
+  AWAY_STATUS.box.hidden=true;
+}
+function showAwayStatus_(line,type){
+  const words=(line.textContent||'').trim();
+  if(!words || statusLineInSight_(line)) return hideAwayStatus_();
+  if(!AWAY_STATUS){
+    const box=document.createElement('div'), text=document.createElement('span'), close=document.createElement('button');
+    box.id='status-away'; box.hidden=true; box.setAttribute('role','status');
+    close.type='button'; close.textContent='Close'; close.addEventListener('click',hideAwayStatus_);
+    box.append(text,close); document.body.appendChild(box);
+    AWAY_STATUS={box,text,timer:null,since:0};
+    window.addEventListener('scroll',()=>{ if(!AWAY_STATUS.box.hidden && statusLineInSight_(line)) hideAwayStatus_(); },{passive:true});
+  }
+  const s=AWAY_STATUS;
+  // A quick follow-up message does not wipe an error before it can be read.
+  if(type!=='error' && !s.box.hidden && s.box.dataset.type==='error' && Date.now()-s.since<6000) return;
+  clearTimeout(s.timer);
+  s.box.dataset.type=type||'success'; s.text.textContent=words; s.box.hidden=false; s.since=Date.now();
+  if(type!=='error') s.timer=setTimeout(hideAwayStatus_,type==='loading'?15000:5000);
 }
 
 // Put a failed save in the status bar in plain English. Used as .catch(showSaveError_)

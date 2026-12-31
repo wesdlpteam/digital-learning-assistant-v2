@@ -696,3 +696,13 @@ details.sug>.sug-desc{padding:0 22px 20px}
 .btn-sm.ranking-scope{font-size:11px!important;min-height:28px}
 #status-bar span,#status-bar .btn-sm{font-size:11px!important}
 #status-bar .btn-sm{padding:5px 10px!important}
+/* A copy of the status message, shown only while the status line is scrolled out of sight. */
+#status-away{position:fixed;right:24px;bottom:24px;z-index:110001;display:flex;align-items:center;gap:14px;max-width:460px;padding:12px 12px 12px 18px;background:#2a2a2a;border:1px solid #34d399;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:14px;font-weight:600;line-height:1.5;color:var(--text)}
+#status-away[hidden]{display:none}
+#status-away[data-type=error]{border-color:#f87171}
+#status-away[data-type=loading]{border-color:#fbbf24}
+#status-away span{overflow-wrap:anywhere}
+#status-away button{flex-shrink:0;min-height:36px;padding:6px 12px;background:none;border:1px solid #555;border-radius:8px;font:inherit;font-size:13px;color:var(--text);cursor:pointer}
+#status-away button:hover{border-color:#999}
+#status-away button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media(max-width:600px){#status-away{left:12px;right:12px;bottom:12px;max-width:none;justify-content:space-between}}
