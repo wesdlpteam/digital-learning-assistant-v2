@@ -1220,15 +1220,15 @@ function renderEntry(idx){
       </div>
     </div>
     ${e.ci?`<div style="padding:12px 16px;background:var(--card2);border-radius:10px;border-left:3px solid var(--gold);margin-bottom:12px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:4px">Central Idea</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:4px">Central Idea</div>
       <div style="font-size:14px;color:var(--text);line-height:1.6;font-style:italic">"${esc(e.ci)}"</div>
     </div>`:''}
     ${e.lo?`<div style="padding:12px 16px;background:var(--card2);border-radius:10px;border-left:3px solid var(--purple);margin-bottom:12px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--purple);margin-bottom:8px">Lines of Inquiry</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--purple);margin-bottom:8px">Lines of Inquiry</div>
       ${splitLinesOfInquiry(e.lo).map((l,i)=>`<div style="display:flex;gap:8px;align-items:baseline;margin-bottom:4px"><span style="font-size:12px;font-weight:700;color:var(--purple);flex-shrink:0">0${i+1}</span><span style="font-size:13px;color:#ccc;line-height:1.5">${esc(l)}</span></div>`).join('')}
     </div>`:''}
     ${e.plannerText?`<div style="padding:12px 16px;background:var(--card2);border-radius:10px;border-left:3px solid var(--blue);margin-bottom:4px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:4px">Unit Summary</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:4px">Unit Summary</div>
       <div style="font-size:13px;color:#aaa;line-height:1.65">${esc(e.plannerText.length>600?e.plannerText.slice(0,600)+'…':e.plannerText)}</div>
     </div>`:''}`;
   const sugs=getSugs(e);
@@ -1304,14 +1304,14 @@ function buildSugRow(sug, entryIdx, sugIdx){
     return '<details class="sug" id="'+uid+'"><summary>Older build · Hidden from teachers · '+esc(tool)+'</summary><div class="sug-desc">'+linkify(desc)+'</div></details>';
   }
   const stemBadge = isStem
-    ? `<span style="font-size:9px;font-weight:800;padding:3px 10px;border-radius:99px;background:#4361ee;color:#fff;letter-spacing:.8px;text-transform:uppercase;flex-shrink:0">🔬 STEM Design Cycle</span>`
+    ? `<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:#4361ee;color:#fff;letter-spacing:.8px;text-transform:uppercase;flex-shrink:0">🔬 STEM Design Cycle</span>`
     : '';
   const stemBorder = isStem ? 'border-color:#4361ee' : '';
   const stemCycleLabel = isStem
-    ? `<div style="font-size:12px;font-weight:700;color:#4361ee;margin-bottom:8px">🔄 Empathise → Define → Ideate → Prototype → Test → Empathise</div>`
+    ? `<div style="font-size:12px;font-weight:700;color:#8ea0ff;margin-bottom:8px">🔄 Empathise → Define → Ideate → Prototype → Test → Empathise</div>`
     : '';
   const stemSeparator = isStem
-    ? `<div style="display:flex;align-items:center;gap:10px;margin:18px 0 10px"><div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:10px;font-weight:700;color:#4361ee;letter-spacing:1px;text-transform:uppercase;white-space:nowrap">STEM Idea</span><div style="flex:1;height:1px;background:var(--border)"></div></div>`
+    ? `<div style="display:flex;align-items:center;gap:10px;margin:18px 0 10px"><div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:12px;font-weight:700;color:#8ea0ff;letter-spacing:1px;text-transform:uppercase;white-space:nowrap">STEM Idea</span><div style="flex:1;height:1px;background:var(--border)"></div></div>`
     : '';
   return `${stemSeparator}<div class="sug" id="${uid}" style="${stemBorder}">
     <div class="sug-main">
