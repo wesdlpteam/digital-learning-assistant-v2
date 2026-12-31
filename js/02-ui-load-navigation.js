@@ -685,6 +685,20 @@ async function deleteEntry(idx){
   renderDashboard();
 }
 
+// The browser's own Back button used to leave the Studio while a unit was open. Now it closes the unit.
+function rememberUnitOpen_(){
+  if(history.state && history.state.dlaUnit) return;
+  history.scrollRestoration='manual'; // closeEntry puts the list back where it was
+  history.pushState({dlaUnit:true},'');
+}
+function browserBack_(){
+  if(CURRENT_ENTRY_IDX===null) return;
+  // A pop-up may hold unsaved words, so leave it and the unit as they are.
+  if(document.querySelector('body>[id$="-overlay"],.tech-overlay')){ rememberUnitOpen_(); return; }
+  closeEntry();
+}
+if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('popstate',browserBack_);
+
 let LIST_PLACE=null; // where the curator was in the list, so Back can return there
 async function openEntry(idx){
   if(!document.getElementById('panel-entry').classList.contains('active')) LIST_PLACE={y:window.scrollY,el:document.activeElement};
@@ -695,4 +709,5 @@ async function openEntry(idx){
   renderEntry(idx);
   window.scrollTo({top:0,behavior:'instant'});
   document.querySelector('#panel-entry .back-btn')?.focus({preventScroll:true});
+  if(typeof history!=='undefined') rememberUnitOpen_();
 }
