@@ -990,9 +990,9 @@ function clearSession(){
       var card = document.createElement('div');
       card.className = 'card';
       var warningNote = stats.incompleteCount > 0
-        ? ' <span style="color:#FF8080;font-size:11px;font-weight:600">· ' + stats.incompleteCount + ' entries pending audit</span>'
+        ? ' <span style="color:#FF8080;font-size:11px;font-weight:600">· ' + stats.incompleteCount + (stats.incompleteCount === 1 ? ' unit still needs' : ' units still need') + ' ideas or a check</span>'
         : '';
-      card.innerHTML = '<span class="label">Tool frequency — ' + stats.total + ' total — click a bar to see matching suggestions</span>' + warningNote;
+      card.innerHTML = '<span class="label">How often each tool is suggested · ' + stats.total + ' in total · click a bar to see the ideas</span>' + warningNote;
 
       var top = stats.sorted.slice(0,50);
       var mx = top[0].count || 1;

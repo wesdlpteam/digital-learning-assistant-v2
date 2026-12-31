@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect width='32' height='32' rx='8' fill='none' stroke='%23D4A017' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23D4A017' text-anchor='middle' letter-spacing='-1'%3EW%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23C5E84A'/%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<link rel="stylesheet" href="css/studio.css?v=5.108">
-<link rel="stylesheet" href="css/practice.css?v=5.108">
+<link rel="stylesheet" href="css/studio.css?v=5.109">
+<link rel="stylesheet" href="css/practice.css?v=5.109">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -199,7 +199,7 @@
       <div class="card" style="margin-top:8px">
         <span class="label">Add to Queue</span>
         <p style="font-size:13px;color:var(--dim);margin-bottom:16px;line-height:1.6">
-          Submit a new unit to the auditor. The Apps Script engine picks it up within 10 minutes, finds the matching planner PDF on Drive, and fills in 5 AI-generated suggestions automatically.
+          Add a new unit here. Within 10 minutes the DLA finds the matching planner PDF on Drive and writes 5 suggestions with AI. Name the PDF as shown below so it can be found.
         </p>
         <div class="queue-fields" style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;margin-bottom:12px">
           <div>
@@ -256,9 +256,9 @@
     <!-- AUDIT -->
     <div id="panel-audit" class="panel">
       <div class="page-title">Audit</div>
-      <div class="page-sub">Analyse tool usage and chat with AI to make bulk changes across the library.</div>
+      <div class="page-sub">See how often each tool is suggested, across the library or by campus and year level. To make changes, go to Bulk.</div>
       <div id="audit-campus-debug" style="font-size:11px;color:var(--dim);margin-bottom:12px;padding:8px 12px;background:var(--card2);border-radius:6px;border:1px solid var(--border)"></div>
-      <div class="view-tabs">
+      <div class="view-tabs" style="display:none"><!-- only one view, so nothing to choose -->
         <button class="view-tab active" data-view="analytics" onclick="setAuditView(this)">Analytics</button>
         
       </div>
@@ -281,13 +281,13 @@
     <!-- BULK TOOLS -->
     <div id="panel-tools" class="panel">
       <div class="page-title">Bulk Tools</div>
-      <div class="page-sub">Chat with the built-in AI to make changes across your entire library. Manage your tool inventory, run playbooks, and roll back with snapshots.</div>
+      <div class="page-sub">Chat with the built-in AI to make changes across your entire library. Manage your tool inventory, and use snapshots to go back if something goes wrong.</div>
 
       <!-- Bulk AI Edit — Chatbot Interface (moved to TOP) -->
       <div class="card" style="margin-bottom:14px;padding:0;overflow:hidden">
         <div style="padding:20px 24px 12px">
           <span class="label">Bulk AI Edit</span>
-          <p style="font-size:13px;color:var(--dim);margin-bottom:0;line-height:1.6">Chat with the built-in AI to make bulk changes. Describe what you want — the AI will ask clarifying questions before proposing changes.</p>
+          <p style="font-size:13px;color:var(--dim);margin-bottom:0;line-height:1.6">Chat with the built-in AI to make bulk changes. Describe what you want. The AI asks questions before it suggests any changes.</p>
         </div>
         <div id="bulk-chat-messages" style="height:380px;overflow-y:auto;padding:14px 20px;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
           <div id="bulk-chat-welcome" class="chat-msg model">
@@ -705,7 +705,7 @@
         <button class="btn-sm" onclick="pullLibrariesFromGitHub()" title="Pull libraries.json from GitHub Pages and overwrite Drive (use if you edited GitHub directly)" style="color:var(--gold);border-color:var(--gold)">⬇ Pull from GitHub</button>
         <button class="btn-sm" onclick="refreshLibrariesFromDrive()" title="Reload libraries.json from Drive (discards local cache)">↻ Refresh from Drive</button>
       </div>
-      <p class="page-sub">Curate the lesson libraries that Bulk AI Edit references when proposing changes. Only lessons in these libraries will be suggested — this prevents hallucinations.</p>
+      <p class="page-sub">These are the real lessons Bulk AI Edit can choose from. It only suggests lessons listed here, which stops it making lessons up.</p>
 
       <div class="library-actions" style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
         <button class="btn-pri" onclick="showAddLibraryDialog()" style="font-size:13px;padding:10px 18px">+ Add Library</button>
@@ -759,20 +759,20 @@
 
 <!-- ?v=APP_VERSION cache-busts the code files. Bump this to match APP_VERSION
      in js/00-config-state-utils.js on every deploy so browsers fetch fresh code. -->
-<script src="js/00-config-state-utils.js?v=5.108"></script>
-<script src="js/01-inventory-helpers.js?v=5.108"></script>
-<script src="js/02-ui-load-navigation.js?v=5.108"></script>
-<script src="js/03-analytics-model.js?v=5.108"></script>
-<script src="js/04-audit-analytics-live.js?v=5.108"></script>
-<script src="js/05-bulk-setup-libraries.js?v=5.108"></script>
-<script src="js/06-bulk-router-chat.js?v=5.108"></script>
-<script src="js/07-bulk-actions.js?v=5.108"></script>
-<script src="js/09-legacy-restored.js?v=5.108"></script>
-<script src="js/08-export-sync-hotfixes.js?v=5.108"></script>
-<script src="js/10-shoutouts.js?v=5.108"></script>
-<script src="js/11-tool-cards.js?v=5.108"></script>
-<script src="js/dla-practice.js?v=5.108"></script>
-<script src="js/tool-access.js?v=5.108"></script>
-<script src="js/12-practice.js?v=5.108"></script>
+<script src="js/00-config-state-utils.js?v=5.109"></script>
+<script src="js/01-inventory-helpers.js?v=5.109"></script>
+<script src="js/02-ui-load-navigation.js?v=5.109"></script>
+<script src="js/03-analytics-model.js?v=5.109"></script>
+<script src="js/04-audit-analytics-live.js?v=5.109"></script>
+<script src="js/05-bulk-setup-libraries.js?v=5.109"></script>
+<script src="js/06-bulk-router-chat.js?v=5.109"></script>
+<script src="js/07-bulk-actions.js?v=5.109"></script>
+<script src="js/09-legacy-restored.js?v=5.109"></script>
+<script src="js/08-export-sync-hotfixes.js?v=5.109"></script>
+<script src="js/10-shoutouts.js?v=5.109"></script>
+<script src="js/11-tool-cards.js?v=5.109"></script>
+<script src="js/dla-practice.js?v=5.109"></script>
+<script src="js/tool-access.js?v=5.109"></script>
+<script src="js/12-practice.js?v=5.109"></script>
 </body>
 </html>
