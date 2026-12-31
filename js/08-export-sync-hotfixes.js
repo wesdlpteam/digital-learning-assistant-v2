@@ -330,10 +330,14 @@ function renderComparison(){
 }
 
 document.addEventListener('keydown', function(e){
-  
+  // The two "Replace this tool" pop-ups hold no writing, so Escape may close them from anywhere in them.
+  const chooser=document.getElementById('slot-tool-picker-overlay')||document.getElementById('regen-chooser-overlay');
+  if(e.key==='Escape' && chooser){ chooser.remove(); return; }
+
   if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
   
   if(document.getElementById('changes-popup-overlay')) return;
+  if(e.key!=='Escape' && document.querySelector('body>[id$="-overlay"]')) return; // no changing screen under a pop-up
 
   switch(e.key){
     case 'j': 
