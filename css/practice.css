@@ -83,6 +83,8 @@
   .pr-inside,.pr-box{padding:12px}
   #pr-root table th:first-child{position:sticky;left:0;z-index:1;background:#212226;min-width:130px;max-width:145px}
   .pr-scroll{max-height:65vh}
+  /* Narrower year columns, so a half-seen column shows there are more to the side */
+  #pr-root [aria-label="Skill opportunities"] :is(td,thead th:not(:first-child)){min-width:66px;padding-left:4px;padding-right:4px}
 }
 
 .pr-row>summary{min-height:44px;height:auto}

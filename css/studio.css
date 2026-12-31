@@ -207,6 +207,10 @@
 .team-cell.team-quiet{background:rgba(245,166,35,.18);color:#f5c36b}
 .team-cell.team-idle,.team-cell.team-never{background:var(--card2);color:var(--dim)}
 .team-cell.team-none{background:transparent;color:#444}
+.team-cell[title]{cursor:pointer}
+.team-cell.team-picked{outline:2px solid var(--lime);outline-offset:-2px}
+.team-detail{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--text)}
+.team-detail:empty{display:none}
 .team-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:11px;color:var(--dim)}
 .team-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .team-key.team-active{background:rgba(82,185,92,.6)}
@@ -473,6 +477,11 @@
   .stat-num{font-size:32px;letter-spacing:-1px}
   .stat-lbl{font-size:11px;line-height:1.35}
   .kpi-strip{grid-template-columns:minmax(0,1fr)}
+  /* All three campuses fit side by side, so nothing hides off the edge */
+  #live-reach-matrix .reach-table{min-width:0;table-layout:fixed;border-spacing:3px}
+  #live-reach-matrix .reach-table :is(th,td){min-width:0;padding-left:2px;padding-right:2px;overflow-wrap:break-word}
+  #live-reach-matrix .reach-table thead th{text-transform:none;letter-spacing:0;vertical-align:bottom}
+  #audit-search{flex-basis:100%!important}
 
   .setup-center{padding:28px 18px}
   .setup-card-title{font-size:20px}

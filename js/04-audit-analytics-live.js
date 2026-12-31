@@ -779,6 +779,15 @@ function renderGrowthChart(m){
 /* ========================= ADOPTION ========================= */
 
 /* ---------- Team grid: last activity per campus and year level ---------- */
+// A touch screen cannot hover, so pressing a team writes its counts under the table.
+function showTeamCounts_(el, target){
+  const cell = target.closest('.team-cell[title]'), line = el.querySelector('.team-detail');
+  if(!cell || !line) return;
+  const old = el.querySelector('.team-cell.team-picked');
+  if(old) old.classList.remove('team-picked');
+  cell.classList.add('team-picked');
+  line.textContent = cell.title;
+}
 function renderTeamGrid(m){
   const el = document.getElementById('live-reach-matrix'); if(!el) return;
   if(m.unavailable && m.unavailable.intent){
@@ -813,10 +822,12 @@ function renderTeamGrid(m){
     html += '</tr>';
   });
   html += '</tbody></table></div>';
+  html += '<p class="team-detail" role="status"></p>';
   html += '<div class="team-legend"><span><span class="team-key team-active"></span>active in the last 2 weeks</span>' +
     '<span><span class="team-key team-quiet"></span>2 to 6 weeks ago</span>' +
     '<span><span class="team-key team-idle"></span>longer ago, or never</span></div>';
   el.innerHTML = html;
+  el.onclick = e => showTeamCounts_(el, e.target);
 }
 
 /* ---------- Visits by campus ---------- */
