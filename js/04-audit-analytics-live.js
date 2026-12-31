@@ -732,18 +732,20 @@ function renderGrowthChart(m){
     <span><b>${totalVisits}</b> visits</span>
     <span>${showIntent ? '<b>' + totalIntents + '</b> "going to try"' : 'Intent data unavailable'}</span>
     <span><b>${totalUsed}</b> "used"</span>
-    <span style="margin-left:auto">per ${unit}, last ${plural_(labels.length, unit)}</span>`;
+    <span style="margin-left:auto">per ${unit}, last ${plural_(labels.length, unit)}. The paler bar is this ${unit} so far.</span>`;
 
+  // The last bar is still filling up, so it is drawn paler and is not read as a drop.
+  const soFar = list => list.map((v, i) => i === list.length - 1 ? { value: v, itemStyle: { opacity: .45 } } : v);
   const visitSeries = names.filter(n => s.visits[n].some(v => v)).map(n => ({
     name: n, type: 'bar', stack: 'visits', xAxisIndex: 0, yAxisIndex: 0, barMaxWidth: 28,
     itemStyle: { color: CAMPUS_COLOURS[n] || '#555' }, emphasis: { focus: 'series' },
-    data: s.visits[n]
+    data: soFar(s.visits[n])
   }));
   const clickSeries = [
     { name: '"Going to try"', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, barMaxWidth: 12,
-      itemStyle: { color: ANALYTICS_PALETTE.gold }, data: s.intents },
+      itemStyle: { color: ANALYTICS_PALETTE.gold }, data: soFar(s.intents) },
     { name: '"Used"', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, barMaxWidth: 12,
-      itemStyle: { color: ANALYTICS_PALETTE.lime }, data: s.used }
+      itemStyle: { color: ANALYTICS_PALETTE.lime }, data: soFar(s.used) }
   ];
   if(!showIntent) clickSeries.shift();
   const base = chartBase_();
@@ -871,7 +873,7 @@ function renderUsedByTeam(m){
   const sorted = Object.values(tally).sort((a, b) => b.count - a.count || a.team.localeCompare(b.team));
   const max = sorted[0].count;
   if(countEl) countEl.textContent = `${plural_(sorted.length, 'team')} · ${plural_(m.used.length, 'click')}`;
-  el.innerHTML = sorted.slice(0, 20).map((t, idx) => {
+  el.innerHTML = sorted.map((t, idx) => {
     const col = campusColour_(t.campus);
     return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
       <div style="width:18px;font-size:11px;color:var(--dim);text-align:right;flex-shrink:0">${idx + 1}</div>
