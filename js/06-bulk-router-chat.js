@@ -1125,17 +1125,33 @@ function rescanRealismAfterApprovedFixes_(appliedCount, skippedDupes){
   }
 }
 
+// Browse search. A year level or campus anywhere in the words narrows the list to it. The rest is looked for in the unit and its ideas.
+function unitMatchesSearch_(e, typed, extra){
+  let q=String(typed||'').toLowerCase().replace(/\s+/g,' ');
+  const year=q.match(/\b(?:year|yr|y|grade) ?([1-6])\b/);
+  if(year){ if(e.yl!=='Year '+year[1]) return false; q=q.replace(year[0],' '); }
+  else if(/\bprep\b/.test(q)){ if(e.yl!=='Prep') return false; q=q.replace(/\bprep\b/,' '); }
+  const campus=q.match(/\b(elsternwick|glen waverley|st kilda)( road| rd)?\b/);
+  if(campus){ if(!String(e.ca||'').toLowerCase().startsWith(campus[1])) return false; q=q.replace(campus[0],' '); }
+  q=q.replace(/\s+/g,' ').trim();
+  if(!q) return true;
+  const unit=[e.ca,e.yl,e.th,e.ci,e.lo].filter(Boolean).join(' \n ').toLowerCase();
+  const name=[e.ca,e.yl,e.th].join(' ').toLowerCase().split(/[^a-z0-9]+/);
+  return unit.includes(q) || q.split(' ').every(w=>name.some(n=>n.startsWith(w))) || (extra||'').includes(q)
+    || getSugs(e).some(s=>sugTool(s).toLowerCase().includes(q)||sugDesc(s).toLowerCase().includes(q));
+}
+
 function renderBrowse(){
   ensureHumanVerificationStyles_();
   const ca=document.getElementById('f-campus')?.value||'';
   const yr=document.getElementById('f-year')?.value||'';
-  const q=(document.getElementById('f-search')?.value||'').toLowerCase();
+  const q=(document.getElementById('f-search')?.value||'').trim();
   const tool=(document.getElementById('f-tool')?.value||'').toLowerCase();
   const filtered=DATA.map((e,idx)=>({e,idx})).filter(({e})=>{
     if(ca&&e.ca!==ca) return false;
     if(yr&&e.yl!==yr) return false;
     const verifiedText = isHumanVerifiedEntry_(e) ? 'human verified verified checked approved' : '';
-    if(q&&!e.th?.toLowerCase().includes(q)&&!verifiedText.includes(q)&&!getSugs(e).some(s=>sugTool(s).toLowerCase().includes(q)||sugDesc(s).toLowerCase().includes(q))) return false;
+    if(!unitMatchesSearch_(e,q,verifiedText)) return false;
     if(tool&&!getSugs(e).some(s=>sugTool(s).toLowerCase().includes(tool))) return false;
     return true;
   });
@@ -1160,7 +1176,13 @@ function renderBrowse(){
   );
   const proposalReviewHtml = uoiProposalsCardHtml(_proposalsScoped);
 
-  document.getElementById('browse-list').innerHTML=proposalReviewHtml + verificationSummaryHtml + filtered.map(({e,idx})=>{
+  const chosen=[ca,yr,document.getElementById('f-tool')?.value].filter(Boolean).join(', ');
+  const noMatchHtml = filtered.length ? '' : `<div class="card2" style="font-size:14px;line-height:1.6;padding:20px">
+    <strong style="display:block;font-size:16px">No units match${q?` “${esc(q)}”`:''}${chosen?` in ${esc(chosen)}`:''}</strong>
+    <span style="color:#aaa">${q?'Check the spelling or try fewer words.':''}${chosen?` Set the campus, year level and tool lists back to “All” to look everywhere.`:''}</span>
+  </div>`;
+
+  document.getElementById('browse-list').innerHTML=proposalReviewHtml + verificationSummaryHtml + noMatchHtml + filtered.map(({e,idx})=>{
     const verified = isHumanVerifiedEntry_(e);
     const flash = window._lastHumanVerifiedIdx === idx ? ' human-verify-flash' : '';
     const meta = verified ? humanVerifiedMeta_(e) : '';

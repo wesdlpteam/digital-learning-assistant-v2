@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect width='32' height='32' rx='8' fill='none' stroke='%23D4A017' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23D4A017' text-anchor='middle' letter-spacing='-1'%3EW%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23C5E84A'/%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<link rel="stylesheet" href="css/studio.css?v=5.101">
-<link rel="stylesheet" href="css/practice.css?v=5.101">
+<link rel="stylesheet" href="css/studio.css?v=5.102">
+<link rel="stylesheet" href="css/practice.css?v=5.102">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -237,13 +237,13 @@
       <div class="page-title">Browse Library</div>
       <div class="page-sub">All entries across campuses and year levels.</div>
       <div class="studio-filter-row" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <select id="f-campus" class="inp" style="width:auto" onchange="renderBrowse()"><option value="">All campuses</option></select>
-        <select id="f-year" class="inp" style="width:auto" onchange="renderBrowse()"><option value="">All year levels</option></select>
-        <input id="f-search" class="inp" placeholder="Search themes or tools..." oninput="renderBrowse()" style="flex:1;min-width:160px">
-        <select id="f-tool" class="inp" style="width:auto;min-width:160px" onchange="renderBrowse()">
+        <select id="f-campus" aria-label="Campus" class="inp" style="width:auto" onchange="renderBrowse()"><option value="">All campuses</option></select>
+        <select id="f-year" aria-label="Year level" class="inp" style="width:auto" onchange="renderBrowse()"><option value="">All year levels</option></select>
+        <input id="f-search" aria-label="Search units by theme, year, campus, tool or idea" class="inp" placeholder="Try “Year 3 planet” or a tool" oninput="renderBrowse()" style="flex:1;min-width:160px">
+        <select id="f-tool" aria-label="Tool" class="inp" style="width:auto;min-width:160px" onchange="renderBrowse()">
           <option value="">All tools</option>
         </select>
-        <span id="browse-count" style="font-size:11px;color:var(--dim);align-self:center"></span>
+        <span id="browse-count" role="status" style="font-size:12px;color:var(--dim);align-self:center"></span>
       </div>
       <div id="browse-list"></div>
     </div>
@@ -759,20 +759,20 @@
 
 <!-- ?v=APP_VERSION cache-busts the code files. Bump this to match APP_VERSION
      in js/00-config-state-utils.js on every deploy so browsers fetch fresh code. -->
-<script src="js/00-config-state-utils.js?v=5.101"></script>
-<script src="js/01-inventory-helpers.js?v=5.101"></script>
-<script src="js/02-ui-load-navigation.js?v=5.101"></script>
-<script src="js/03-analytics-model.js?v=5.101"></script>
-<script src="js/04-audit-analytics-live.js?v=5.101"></script>
-<script src="js/05-bulk-setup-libraries.js?v=5.101"></script>
-<script src="js/06-bulk-router-chat.js?v=5.101"></script>
-<script src="js/07-bulk-actions.js?v=5.101"></script>
-<script src="js/09-legacy-restored.js?v=5.101"></script>
-<script src="js/08-export-sync-hotfixes.js?v=5.101"></script>
-<script src="js/10-shoutouts.js?v=5.101"></script>
-<script src="js/11-tool-cards.js?v=5.101"></script>
-<script src="js/dla-practice.js?v=5.101"></script>
-<script src="js/tool-access.js?v=5.101"></script>
-<script src="js/12-practice.js?v=5.101"></script>
+<script src="js/00-config-state-utils.js?v=5.102"></script>
+<script src="js/01-inventory-helpers.js?v=5.102"></script>
+<script src="js/02-ui-load-navigation.js?v=5.102"></script>
+<script src="js/03-analytics-model.js?v=5.102"></script>
+<script src="js/04-audit-analytics-live.js?v=5.102"></script>
+<script src="js/05-bulk-setup-libraries.js?v=5.102"></script>
+<script src="js/06-bulk-router-chat.js?v=5.102"></script>
+<script src="js/07-bulk-actions.js?v=5.102"></script>
+<script src="js/09-legacy-restored.js?v=5.102"></script>
+<script src="js/08-export-sync-hotfixes.js?v=5.102"></script>
+<script src="js/10-shoutouts.js?v=5.102"></script>
+<script src="js/11-tool-cards.js?v=5.102"></script>
+<script src="js/dla-practice.js?v=5.102"></script>
+<script src="js/tool-access.js?v=5.102"></script>
+<script src="js/12-practice.js?v=5.102"></script>
 </body>
 </html>
