@@ -678,3 +678,5 @@ body #entry-sugs .sug.human-verified-lesson-glow::after{content:none}
 details.sug>summary{height:auto;min-height:44px;padding:14px 22px;font-size:14px;font-weight:600;line-height:1.5;color:#aaa;cursor:pointer}
 details.sug>summary:focus-visible{outline:3px solid var(--lime);outline-offset:-5px;border-radius:14px}
 details.sug>.sug-desc{padding:0 22px 20px}
+/* The chosen filter on the analytics screens. */
+.growth-bucket.active,.growth-campus.active,.audit-campus.active{background:var(--lime);color:#111;border-color:var(--lime)}

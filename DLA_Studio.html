@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect width='32' height='32' rx='8' fill='none' stroke='%23D4A017' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23D4A017' text-anchor='middle' letter-spacing='-1'%3EW%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23C5E84A'/%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<link rel="stylesheet" href="css/studio.css?v=5.103">
-<link rel="stylesheet" href="css/practice.css?v=5.103">
+<link rel="stylesheet" href="css/studio.css?v=5.104">
+<link rel="stylesheet" href="css/practice.css?v=5.104">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -534,15 +534,15 @@
               <span class="label" style="margin:0">visits over time</span>
               <div style="flex:1"></div>
               <div style="display:flex;gap:6px" id="growth-bucket-filters">
-                <button class="btn-sm growth-bucket active" data-bucket="week" onclick="setGrowthBucket('week')">Week</button>
-                <button class="btn-sm growth-bucket" data-bucket="month" onclick="setGrowthBucket('month')">Month</button>
+                <button class="btn-sm growth-bucket active" aria-pressed="true" data-bucket="week" onclick="setGrowthBucket('week')">Week</button>
+                <button class="btn-sm growth-bucket" aria-pressed="false" data-bucket="month" onclick="setGrowthBucket('month')">Month</button>
               </div>
             </div>
             <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap" id="growth-campus-filters">
-              <button class="btn-sm growth-campus active" data-campus="all" onclick="setGrowthCampus('all')">All campuses</button>
-              <button class="btn-sm growth-campus" data-campus="Elsternwick" onclick="setGrowthCampus('Elsternwick')">Elsternwick</button>
-              <button class="btn-sm growth-campus" data-campus="Glen Waverley" onclick="setGrowthCampus('Glen Waverley')">Glen Waverley</button>
-              <button class="btn-sm growth-campus" data-campus="St Kilda Road" onclick="setGrowthCampus('St Kilda Road')">St Kilda Road</button>
+              <button class="btn-sm growth-campus active" aria-pressed="true" data-campus="all" onclick="setGrowthCampus('all')">All campuses</button>
+              <button class="btn-sm growth-campus" aria-pressed="false" data-campus="Elsternwick" onclick="setGrowthCampus('Elsternwick')">Elsternwick</button>
+              <button class="btn-sm growth-campus" aria-pressed="false" data-campus="Glen Waverley" onclick="setGrowthCampus('Glen Waverley')">Glen Waverley</button>
+              <button class="btn-sm growth-campus" aria-pressed="false" data-campus="St Kilda Road" onclick="setGrowthCampus('St Kilda Road')">St Kilda Road</button>
             </div>
             <p class="card-hint">The top chart includes only visits linked to a campus. The headline includes all visits. The lower chart shows optional plan and use clicks on a separate scale.</p>
             <div id="live-growth-trend" class="growth-trend"></div>
@@ -624,10 +624,10 @@
               <span class="label" style="margin:0">🏆 tools teachers used or planned to try</span>
               <div style="flex:1"></div>
               <div style="display:flex;gap:6px" id="ranking-filters">
-                <button class="btn-sm ranking-scope active" data-scope="all" onclick="setRankingScope('all')">All</button>
-                <button class="btn-sm ranking-scope" data-scope="Elsternwick" onclick="setRankingScope('Elsternwick')">EL</button>
-                <button class="btn-sm ranking-scope" data-scope="Glen Waverley" onclick="setRankingScope('Glen Waverley')">GW</button>
-                <button class="btn-sm ranking-scope" data-scope="St Kilda Road" onclick="setRankingScope('St Kilda Road')">STK</button>
+                <button class="btn-sm ranking-scope active" aria-pressed="true" data-scope="all" onclick="setRankingScope('all')">All</button>
+                <button class="btn-sm ranking-scope" aria-pressed="false" data-scope="Elsternwick" onclick="setRankingScope('Elsternwick')">EL</button>
+                <button class="btn-sm ranking-scope" aria-pressed="false" data-scope="Glen Waverley" onclick="setRankingScope('Glen Waverley')">GW</button>
+                <button class="btn-sm ranking-scope" aria-pressed="false" data-scope="St Kilda Road" onclick="setRankingScope('St Kilda Road')">STK</button>
               </div>
             </div>
             <p class="card-hint">All-time clicks by tool. Lime shows “Used” and gold shows “Going to try”. Compare these with tools that appear often in the library and have few recorded uses.</p>
@@ -678,10 +678,10 @@
             </div>
             <p class="card-hint">Every row from the Used sheet, newest first, with campus spellings tidied. Use this to trace where a leaderboard count came from.</p>
             <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap" id="audit-campus-filters">
-              <button class="btn-sm audit-campus active" data-campus="all" onclick="setAuditCampus('all')">All campuses</button>
-              <button class="btn-sm audit-campus" data-campus="Elsternwick" onclick="setAuditCampus('Elsternwick')">Elsternwick</button>
-              <button class="btn-sm audit-campus" data-campus="Glen Waverley" onclick="setAuditCampus('Glen Waverley')">Glen Waverley</button>
-              <button class="btn-sm audit-campus" data-campus="St Kilda Road" onclick="setAuditCampus('St Kilda Road')">St Kilda Road</button>
+              <button class="btn-sm audit-campus active" aria-pressed="true" data-campus="all" onclick="setAuditCampus('all')">All campuses</button>
+              <button class="btn-sm audit-campus" aria-pressed="false" data-campus="Elsternwick" onclick="setAuditCampus('Elsternwick')">Elsternwick</button>
+              <button class="btn-sm audit-campus" aria-pressed="false" data-campus="Glen Waverley" onclick="setAuditCampus('Glen Waverley')">Glen Waverley</button>
+              <button class="btn-sm audit-campus" aria-pressed="false" data-campus="St Kilda Road" onclick="setAuditCampus('St Kilda Road')">St Kilda Road</button>
             </div>
             <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center">
               <select id="audit-year-filter" onchange="setAuditYear(this.value)" style="background:var(--card2);border:1px solid #333;color:var(--text);padding:5px 8px;border-radius:6px;font-size:12px;font-family:inherit">
@@ -759,20 +759,20 @@
 
 <!-- ?v=APP_VERSION cache-busts the code files. Bump this to match APP_VERSION
      in js/00-config-state-utils.js on every deploy so browsers fetch fresh code. -->
-<script src="js/00-config-state-utils.js?v=5.103"></script>
-<script src="js/01-inventory-helpers.js?v=5.103"></script>
-<script src="js/02-ui-load-navigation.js?v=5.103"></script>
-<script src="js/03-analytics-model.js?v=5.103"></script>
-<script src="js/04-audit-analytics-live.js?v=5.103"></script>
-<script src="js/05-bulk-setup-libraries.js?v=5.103"></script>
-<script src="js/06-bulk-router-chat.js?v=5.103"></script>
-<script src="js/07-bulk-actions.js?v=5.103"></script>
-<script src="js/09-legacy-restored.js?v=5.103"></script>
-<script src="js/08-export-sync-hotfixes.js?v=5.103"></script>
-<script src="js/10-shoutouts.js?v=5.103"></script>
-<script src="js/11-tool-cards.js?v=5.103"></script>
-<script src="js/dla-practice.js?v=5.103"></script>
-<script src="js/tool-access.js?v=5.103"></script>
-<script src="js/12-practice.js?v=5.103"></script>
+<script src="js/00-config-state-utils.js?v=5.104"></script>
+<script src="js/01-inventory-helpers.js?v=5.104"></script>
+<script src="js/02-ui-load-navigation.js?v=5.104"></script>
+<script src="js/03-analytics-model.js?v=5.104"></script>
+<script src="js/04-audit-analytics-live.js?v=5.104"></script>
+<script src="js/05-bulk-setup-libraries.js?v=5.104"></script>
+<script src="js/06-bulk-router-chat.js?v=5.104"></script>
+<script src="js/07-bulk-actions.js?v=5.104"></script>
+<script src="js/09-legacy-restored.js?v=5.104"></script>
+<script src="js/08-export-sync-hotfixes.js?v=5.104"></script>
+<script src="js/10-shoutouts.js?v=5.104"></script>
+<script src="js/11-tool-cards.js?v=5.104"></script>
+<script src="js/dla-practice.js?v=5.104"></script>
+<script src="js/tool-access.js?v=5.104"></script>
+<script src="js/12-practice.js?v=5.104"></script>
 </body>
 </html>

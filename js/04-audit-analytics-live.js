@@ -677,15 +677,24 @@ function renderKpiStrip(m){
 let CURRENT_GROWTH_BUCKET = 'week';
 let CURRENT_GROWTH_CAMPUS = 'all';
 
+// Shows which filter button is chosen, by colour and to screen readers.
+function markChosen_(cls, key, value){
+  document.querySelectorAll('.' + cls).forEach(b => {
+    const on = b.dataset[key] === value;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
 function setGrowthBucket(bucket){
   CURRENT_GROWTH_BUCKET = bucket === 'month' ? 'month' : 'week';
-  document.querySelectorAll('.growth-bucket').forEach(b => b.classList.toggle('active', b.dataset.bucket === CURRENT_GROWTH_BUCKET));
+  markChosen_('growth-bucket', 'bucket', CURRENT_GROWTH_BUCKET);
   if(window._analyticsModel) renderGrowthChart(window._analyticsModel);
 }
 
 function setGrowthCampus(campus){
   CURRENT_GROWTH_CAMPUS = campus || 'all';
-  document.querySelectorAll('.growth-campus').forEach(b => b.classList.toggle('active', b.dataset.campus === CURRENT_GROWTH_CAMPUS));
+  markChosen_('growth-campus', 'campus', CURRENT_GROWTH_CAMPUS);
   if(window._analyticsModel) renderGrowthChart(window._analyticsModel);
 }
 
@@ -984,7 +993,7 @@ let CURRENT_RANKING_SCOPE = 'all';
 
 function setRankingScope(scope){
   CURRENT_RANKING_SCOPE = scope || 'all';
-  document.querySelectorAll('.ranking-scope').forEach(b => b.classList.toggle('active', b.dataset.scope === CURRENT_RANKING_SCOPE));
+  markChosen_('ranking-scope', 'scope', CURRENT_RANKING_SCOPE);
   renderToolRankings(CURRENT_RANKING_SCOPE);
 }
 
@@ -1164,7 +1173,7 @@ function renderUsedAudit(m){
 
 function setAuditCampus(c){
   AUDIT_FILTERS.campus = c || 'all';
-  document.querySelectorAll('.audit-campus').forEach(b => b.classList.toggle('active', b.dataset.campus === AUDIT_FILTERS.campus));
+  markChosen_('audit-campus', 'campus', AUDIT_FILTERS.campus);
   renderUsedAudit();
 }
 function setAuditYear(y){ AUDIT_FILTERS.year = y || 'all'; renderUsedAudit(); }
