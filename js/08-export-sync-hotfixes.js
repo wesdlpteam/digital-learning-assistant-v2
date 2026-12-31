@@ -1006,16 +1006,22 @@ function clearSession(){
         var uid = 'dd_' + rankIdx + '_' + name.replace(/\W/g,'').slice(0,18) + '_' + count;
 
         var wrap = document.createElement('div');
-        wrap.style.cssText = 'margin-bottom:14px;cursor:pointer';
+        wrap.style.cssText = 'margin-bottom:14px';
+        // A real button, so the list also opens from the keyboard
+        var head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'audit-bar';
+        head.setAttribute('aria-expanded', 'false');
+        head.setAttribute('aria-controls', uid);
 
-        var labelRow = document.createElement('div');
+        var labelRow = document.createElement('span');
         labelRow.style.cssText = 'display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px';
         labelRow.innerHTML = '<span style="color:' + nameCol + '">' + esc(name) + '</span><span style="color:var(--dim)">' + count + '\u00d7 (' + pct + '%)</span>';
 
-        var track = document.createElement('div');
-        track.style.cssText = 'height:6px;background:var(--card2);border-radius:3px;margin-bottom:0';
-        var fill = document.createElement('div');
-        fill.style.cssText = 'height:100%;border-radius:3px;background:' + barCol + ';width:' + Math.round((count/mx)*100) + '%';
+        var track = document.createElement('span');
+        track.style.cssText = 'display:block;height:6px;background:var(--card2);border-radius:3px;margin-bottom:0';
+        var fill = document.createElement('span');
+        fill.style.cssText = 'display:block;height:100%;border-radius:3px;background:' + barCol + ';width:' + Math.round((count/mx)*100) + '%';
         track.appendChild(fill);
 
         var dd = document.createElement('div');
@@ -1027,27 +1033,29 @@ function clearSession(){
           var rawNote = rowData.rawTool && normaliseToolName(rowData.rawTool) !== name
             ? '<span style="font-size:10px;color:var(--dim);margin-left:6px">from ' + esc(rowData.rawTool) + '</span>'
             : '';
-          var row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-radius:6px;font-size:12px';
-          row.innerHTML = '<span style="color:var(--dim);width:100px;flex-shrink:0">' + esc(entry.ca) + '</span>'
-            + '<span style="color:var(--gold);font-weight:600;width:62px;flex-shrink:0">' + esc(entry.yl) + '</span>'
-            + '<span style="font-size:10px;color:' + (auditIsStemSlot_(rowData.entry,rowData.slotIdx) ? '#60B8F0' : 'var(--dim)') + ';font-weight:800;width:86px;flex-shrink:0">' + slotLabel + '</span>'
-            + '<span style="flex:1">' + esc(entry.th) + rawNote + '</span>'
-            + '<span style="color:var(--dim)">\u203a</span>';
-          row.onmouseover = function(){ row.style.background = 'var(--card)'; };
-          row.onmouseout = function(){ row.style.background = ''; };
-          row.onclick = function(ev){ ev.stopPropagation(); openEntry(rowData.entryIdx); };
+          var row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'audit-row';
+          row.innerHTML = '<span class="audit-row-campus" style="color:var(--dim)">' + esc(entry.ca) + '</span>'
+            + '<span class="audit-row-year" style="color:var(--gold);font-weight:600">' + esc(entry.yl) + '</span>'
+            + '<span class="audit-row-slot" style="color:' + (auditIsStemSlot_(rowData.entry,rowData.slotIdx) ? '#60B8F0' : 'var(--dim)') + ';font-weight:800">' + slotLabel + '</span>'
+            + '<span class="audit-row-unit">' + esc(entry.th) + rawNote + '</span>'
+            + '<span aria-hidden="true" style="color:var(--dim)">\u203a</span>';
+          row.onclick = function(){ openEntry(rowData.entryIdx); };
           dd.appendChild(row);
         });
         if(!dd.children.length) dd.innerHTML = '<div style="color:var(--dim);font-size:12px;padding:6px">No matching suggestions found in this audit scope</div>';
 
-        wrap.onclick = function(){
+        head.onclick = function(){
           var open = dd.style.display !== 'none';
           container.querySelectorAll('[id^="dd_"]').forEach(function(el){ el.style.display = 'none'; });
+          container.querySelectorAll('.audit-bar').forEach(function(el){ el.setAttribute('aria-expanded', 'false'); });
           dd.style.display = open ? 'none' : 'block';
+          head.setAttribute('aria-expanded', String(!open));
         };
-        wrap.appendChild(labelRow);
-        wrap.appendChild(track);
+        head.appendChild(labelRow);
+        head.appendChild(track);
+        wrap.appendChild(head);
         wrap.appendChild(dd);
         card.appendChild(wrap);
       });
@@ -1057,13 +1065,12 @@ function clearSession(){
 
     if(AUDIT_VIEW === 'campus'){
       var campuses = [...new Set((DATA || []).map(function(e){ return normCa(e.ca); }))].sort();
-      var palette = ['#F5A623','#C5E84A','#60B8F0','#9B8BFF','#52B95C','#FF8080'];
-      campuses.forEach(function(campus, ci){
+      campuses.forEach(function(campus){
         var tools = stats.campusTools[campus] || {};
         var totalSugs = Object.values(tools).reduce(function(a,b){ return a+b; }, 0);
         var sorted = Object.entries(tools).sort(function(a,b){ return b[1]-a[1] || a[0].localeCompare(b[0]); }).slice(0,12);
         var mx = sorted[0]?.[1] || 1;
-        var col = palette[ci % palette.length];
+        var col = caCol(campus);
         var card = document.createElement('div');
         card.className = 'card';
         card.style.marginBottom = '14px';
@@ -1090,7 +1097,6 @@ function clearSession(){
     }
 
     var campusesForYear = [...new Set((DATA || []).map(function(e){ return normCa(e.ca); }))].sort();
-    var paletteForYear = ['#F5A623','#C5E84A','#9B8BFF'];
 
     var allBtn = document.createElement('button');
     allBtn.className = 'view-tab' + (AUDIT_YEAR_CAMPUS === '' ? ' active' : '');
@@ -1108,7 +1114,7 @@ function clearSession(){
 
     var fd = AUDIT_YEAR_CAMPUS ? (DATA || []).filter(function(e){ return normCa(e.ca) === AUDIT_YEAR_CAMPUS; }) : DATA;
     var scopedStats = computeStats({ entries: fd, includeStem: AUDIT_INCLUDE_STEM_LOCAL });
-    var colForYear = AUDIT_YEAR_CAMPUS ? paletteForYear[campusesForYear.indexOf(AUDIT_YEAR_CAMPUS) % paletteForYear.length] : '#C5E84A';
+    var colForYear = AUDIT_YEAR_CAMPUS ? caCol(AUDIT_YEAR_CAMPUS) : '#C5E84A';
     var yearsWithData = YR.filter(function(year){ return scopedStats.yearTools[year]; });
     if(!yearsWithData.length){
       container.innerHTML += '<div style="padding:40px;text-align:center;color:var(--dim);font-size:14px">No year-level data found in this audit scope.</div>';

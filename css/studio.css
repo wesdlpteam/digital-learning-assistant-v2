@@ -207,6 +207,15 @@
 .team-cell.team-quiet{background:rgba(245,166,35,.18);color:#f5c36b}
 .team-cell.team-idle,.team-cell.team-never{background:var(--card2);color:var(--dim)}
 .team-cell.team-none{background:transparent;color:#444}
+/* Audit: each tool opens the list of units that use it */
+.audit-bar,.audit-row{font:inherit;color:var(--text);background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.audit-bar{display:block;padding:0}
+.audit-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;font-size:12px}
+.audit-row:hover{background:var(--card)}
+.audit-row-campus{flex:0 0 100px}
+.audit-row-year{flex:0 0 62px}
+.audit-row-slot{flex:0 0 86px;font-size:11px}
+.audit-row-unit{flex:1;min-width:0}
 .team-cell[title]{cursor:pointer}
 .team-cell.team-picked{outline:2px solid var(--lime);outline-offset:-2px}
 .team-detail{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--text)}
@@ -482,6 +491,10 @@
   #live-reach-matrix .reach-table :is(th,td){min-width:0;padding-left:2px;padding-right:2px;overflow-wrap:break-word}
   #live-reach-matrix .reach-table thead th{text-transform:none;letter-spacing:0;vertical-align:bottom}
   #audit-search{flex-basis:100%!important}
+  /* Audit lists: the unit on top, its campus, year and slot underneath */
+  .audit-row{display:grid;grid-template-columns:auto auto 1fr auto;gap:2px 10px}
+  .audit-row-unit{order:-2;grid-column:1/4;font-size:13px;font-weight:600}
+  .audit-row>[aria-hidden]{order:-1}
 
   .setup-center{padding:28px 18px}
   .setup-card-title{font-size:20px}
@@ -548,6 +561,11 @@
 @media (max-width:900px){
   #inv-whitelist-pills.inv-two-col{grid-template-columns:minmax(0,1fr)}
   .inv-col-divider{display:none}
+}
+@media (max-width:600px){
+  /* First and last year side by side, so the tool list is far shorter on a phone */
+  #app-content .inv-row.inv-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .inv-row>div:first-child{grid-column:1/-1}
 }
 
 /* Tool feature cards (js/11-tool-cards.js) */
