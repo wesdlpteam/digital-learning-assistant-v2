@@ -69,14 +69,23 @@ const DASHBOARD_STATIC_BANNED_TOOLS = [
   'chatgpt', 'claude', 'gemini', 'copilot'
 ];
 
+// Every tool is compared with every banned and approved name, so the same names come up
+// thousands of times. Remember each answer. js/08 swaps the naming rules while the page
+// loads, so the memory starts again if they change.
+const _dashboardToolKeys = { rules: null, known: new Map() };
 function dashboardToolKey_(toolName){
   const raw = String(toolName || '').trim();
-  const norm = (typeof normaliseToolName === 'function' ? normaliseToolName(raw) : raw);
-  return String(norm || '')
-    .toLowerCase()
-    .replace(/[’']/g,'')
-    .replace(/[^a-z0-9]+/g,' ')
-    .trim();
+  const rules = typeof normaliseToolName === 'function' ? normaliseToolName : null;
+  if(_dashboardToolKeys.rules !== rules){ _dashboardToolKeys.rules = rules; _dashboardToolKeys.known.clear(); }
+  if(!_dashboardToolKeys.known.has(raw)){
+    const norm = (typeof normaliseToolName === 'function' ? normaliseToolName(raw) : raw);
+    _dashboardToolKeys.known.set(raw, String(norm || '')
+      .toLowerCase()
+      .replace(/[’']/g,'')
+      .replace(/[^a-z0-9]+/g,' ')
+      .trim());
+  }
+  return _dashboardToolKeys.known.get(raw);
 }
 
 function dashboardBannedToolMatch_(toolName){
