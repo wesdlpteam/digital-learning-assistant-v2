@@ -33,8 +33,13 @@ function closeEntry(){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   const panel=document.getElementById('panel-'+PREV_TAB);
   if(panel) panel.classList.add('active');
-  CURRENT_ENTRY_IDX=null;
+  const idx=CURRENT_ENTRY_IDX, place=LIST_PLACE;
+  CURRENT_ENTRY_IDX=null; LIST_PLACE=null;
   if(PREV_TAB==='browse') renderBrowse();
+  if(!place) return;
+  window.scrollTo({top:place.y,behavior:'instant'});
+  const back=PREV_TAB==='browse' ? document.querySelector(`#browse-row-${idx} .row-open`) : place.el;
+  if(back && back.isConnected && back!==document.body) back.focus(); // also scrolls to it if it is out of sight
 }
 
 // v5.38: the old hard-coded TOOL_WHITELIST fallback is gone. It silently
