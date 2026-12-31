@@ -1186,14 +1186,13 @@ function renderBrowse(){
     const verified = isHumanVerifiedEntry_(e);
     const flash = window._lastHumanVerifiedIdx === idx ? ' human-verify-flash' : '';
     const meta = verified ? humanVerifiedMeta_(e) : '';
-    const tick = verified ? `<span class="human-verified-tick" title="${esc(meta || 'Human verified')}">✓ Human verified</span>` : '';
     const btnText = verified ? '✓ Human verified' : 'Human verify';
     const btnTitle = verified ? `Click to remove human verification${meta ? ' — '+esc(meta) : ''}` : 'Mark this unit as manually checked by a human';
     return `<div class="row ${verified ? 'human-verified-unit' : ''}${flash}" id="browse-row-${idx}" onclick="openEntry(${idx})">
       <span style="font-size:13px;color:#9ab89a;width:110px;flex-shrink:0">${esc(e.ca)}</span>
       <span style="font-size:13px;color:var(--gold);font-weight:700;width:70px;flex-shrink:0">${esc(e.yl)}</span>
       <span style="flex:1;font-size:14px;font-weight:700;color:var(--text);min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        <button type="button" class="row-open" aria-label="Open ${esc(e.th)}, ${esc(e.ca)} ${esc(e.yl)}">${esc(e.th)}</button>${tick}
+        <button type="button" class="row-open" aria-label="Open ${esc(e.th)}, ${esc(e.ca)} ${esc(e.yl)}">${esc(e.th)}</button>
       </span>
       <button class="human-verified-btn ${verified?'verified':''}" title="${btnTitle}" onclick="event.stopPropagation();toggleHumanVerified(${idx});return false;">${btnText}</button>
       <span style="font-size:13px;color:#9ab89a;min-width:52px;text-align:right">${getSugs(e).length}/6 ›</span>
