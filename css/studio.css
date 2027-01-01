@@ -761,3 +761,38 @@ details.sug>.sug-desc{padding:0 22px 20px}
 /* On a short window the menu is taller than the screen, so let it scroll to its last buttons */
 #sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 #sidebar>*{flex-shrink:0}
+
+/* Bulk chat: the one purple place in the Studio, in the College's own purple, so it is never mistaken for another settings card.
+   The colour names are changed for this card only, so everything drawn inside it follows. */
+#panel-tools>#bulk-chat-card{--card:#4F2759;--bg:#2B1131;--card2:#3E1C47;--border:#80588B;--dim:#E0D2E4;--gold:#FFD157;border:0;border-radius:22px}
+#panel-tools>#bulk-chat-card>.bulk-card-header .label{font-size:30px;font-weight:900;letter-spacing:-.6px;line-height:1.15;text-transform:none;color:var(--gold)}
+#panel-tools>#bulk-chat-card>.bulk-card-header>p{font-size:15px!important;color:#fff!important}
+#panel-tools>#bulk-chat-card>.bulk-card-header .bulk-collapse-state{color:#fff}
+#bulk-chat-card #bulk-chat-messages{border:0!important}
+#bulk-chat-card .chat-msg{margin-bottom:16px}
+#bulk-chat-card .chat-bubble{font-size:15px;line-height:1.6;padding:14px 18px;border-radius:18px}
+#bulk-chat-card .chat-msg.model .chat-bubble{background:var(--card);border:0;border-bottom-left-radius:4px;color:#fff}
+#bulk-chat-card .chat-msg.user .chat-bubble{background:var(--gold);color:#1d0b22;border-bottom-right-radius:4px}
+#bulk-chat-card #bulk-chat-welcome .chat-bubble{background:none;padding:6px 0 4px;max-width:40ch;text-wrap:balance;font-size:22px;font-weight:800;line-height:1.35;letter-spacing:-.3px}
+#bulk-chat-card .chat-bubble a{color:var(--gold)}
+#bulk-chat-card .chat-bubble [style*="#f87171"]{color:#FFA3A3!important}
+#bulk-chat-card .dla-try{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+#bulk-chat-card .dla-try .btn-sm{min-height:64px;padding:14px 18px;border:2px solid var(--border);border-radius:16px;background:var(--card2);color:#fff;font-size:15px;font-weight:700;line-height:1.4;transition:background .15s,border-color .15s,color .15s}
+#bulk-chat-card .dla-try .btn-sm:hover{background:var(--gold);border-color:var(--gold);color:#1d0b22}
+#bulk-chat-card .bulk-chat-compose{padding:18px 20px!important}
+#bulk-chat-card #bulk-chat-input{min-height:64px;background:#fff;border:3px solid #fff;border-radius:16px;color:#1d0b22;caret-color:#4F2759;font-size:16px!important}
+#bulk-chat-card .inp::placeholder{color:#CDB9D3;opacity:1}
+#bulk-chat-card #bulk-chat-input::placeholder{color:#6b5a70;opacity:1}
+#bulk-chat-card #bulk-chat-input:focus{border-color:var(--gold)}
+#bulk-chat-card #btn-bulk-chat-send{min-height:64px;padding:12px 28px!important;border-radius:16px;font-size:17px;font-weight:900;color:#1d0b22}
+#bulk-chat-card .bulk-chat-compose>.btn-sm{min-width:64px;min-height:64px;padding:8px 16px!important;border:2px solid var(--border);border-radius:16px;background:var(--card2);color:#fff;font-size:15px;font-weight:700}
+#bulk-chat-card .btn-pri:hover{background:#fff}
+#bulk-chat-card .btn-sm:hover{border-color:#fff}
+#bulk-chat-card :is(button,textarea,select,summary,a):focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){
+  #panel-tools>#bulk-chat-card>.bulk-card-header .label{white-space:nowrap;font-size:18px;letter-spacing:-.4px}
+  #panel-tools>#bulk-chat-card>.bulk-card-header{column-gap:6px}
+  #bulk-chat-card #bulk-chat-welcome .chat-bubble{font-size:19px}
+  #bulk-chat-card .dla-try{grid-template-columns:minmax(0,1fr);gap:10px}
+  #bulk-chat-card .dla-try .btn-sm{min-height:56px;padding:12px 16px}
+}
