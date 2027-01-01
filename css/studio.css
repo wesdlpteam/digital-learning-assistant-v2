@@ -738,3 +738,15 @@ details.sug>.sug-desc{padding:0 22px 20px}
 #status-away button:hover{border-color:#999}
 #status-away button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
 @media(max-width:600px){#status-away{left:12px;right:12px;bottom:12px;max-width:none;justify-content:space-between}}
+
+/* Bulk chat: drafts waiting for a yes */
+.dla-drafts{margin-top:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;font-size:14px;line-height:1.55}
+.dla-drafts details{border-top:1px solid var(--border);padding:8px 0}
+.dla-drafts summary{cursor:pointer;min-height:24px;font-weight:600}
+.dla-both{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0}
+.dla-both p{margin:6px 0;color:#ccc}
+.dla-acts{display:flex;flex-wrap:wrap;gap:10px;border-top:1px solid var(--border);padding-top:12px}
+@media(max-width:760px){.dla-both{grid-template-columns:1fr}}
+.dla-try{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dla-try .btn-sm,.dla-drafts .btn-sm{min-height:36px;text-align:left}
+.dla-both mark{background:rgba(197,232,74,.22);color:inherit;border-radius:3px;padding:0 2px}

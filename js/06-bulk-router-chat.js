@@ -2600,26 +2600,6 @@ async function refreshAllPlannerContext(){
     });
   }
 
-  function bulkQASetAdvancedOpen_(open){
-    const chat = bulkQAEl_('bulk-chat-messages');
-    if(!chat) return;
-    const reasoning = bulkQAEl_('bulk-reasoning');
-    const inputRow = bulkQAEl_('bulk-chat-input') ? bulkQAEl_('bulk-chat-input').parentNode : null;
-    const btn = bulkQAEl_('bulk-qa-advanced-toggle');
-    const show = !!open;
-    chat.style.display = show ? '' : 'none';
-    if(reasoning) reasoning.style.display = show ? (reasoning.getAttribute('data-was-open') === '1' ? '' : reasoning.style.display) : 'none';
-    if(inputRow) inputRow.style.display = show ? 'flex' : 'none';
-    if(btn) btn.textContent = show ? 'Hide advanced custom chat' : 'Show advanced custom chat';
-    const hint = bulkQAEl_('bulk-qa-advanced-hint');
-    if(hint) hint.style.display = show ? 'none' : 'block';
-  }
-  window.bulkQuickActionToggleAdvanced = function(){
-    const chat = bulkQAEl_('bulk-chat-messages');
-    const currentlyOpen = chat && chat.style.display !== 'none';
-    bulkQASetAdvancedOpen_(!currentlyOpen);
-  };
-
   window.bulkQuickActionFill = function(kind){
     const type = String(kind || '').toLowerCase();
     if(type === 'opportunity'){
@@ -2633,7 +2613,6 @@ async function refreshAllPlannerContext(){
         ? `Find ${countPhrase} in ${scope} to use ${tool}`
         : `Find ${countPhrase} to use ${tool}`;
       bulkQASetInput_(prompt);
-      bulkQASetAdvancedOpen_(true);
       return;
     }
     if(type === 'replace'){
@@ -2644,7 +2623,6 @@ async function refreshAllPlannerContext(){
         ? `Replace ${tool} across all planners`
         : (scope ? `Replace ${tool} in ${scope}` : `Replace ${tool}`);
       bulkQASetInput_(prompt);
-      bulkQASetAdvancedOpen_(true);
       return;
     }
     if(type === 'lesson' || type === 'minecraft'){
@@ -2658,7 +2636,6 @@ async function refreshAllPlannerContext(){
       } else {
         bulkQASetInput_(`Where can the ${cleanLesson} lesson from the ${libraryLabel} library fit?`);
       }
-      bulkQASetAdvancedOpen_(true);
       return;
     }
     if(type === 'improve'){
@@ -2666,7 +2643,6 @@ async function refreshAllPlannerContext(){
       const year = bulkQANormaliseScope_(bulkQAGet_('bulk-qa-improve-year'));
       if(!campus || !year){ alert('Choose both a campus and year level, e.g. Glen Waverley and Year 6.'); return; }
       bulkQASetInput_(`Improve ${campus} ${year} suggestions`);
-      bulkQASetAdvancedOpen_(true);
       return;
     }
   };
@@ -2683,18 +2659,16 @@ async function refreshAllPlannerContext(){
     if(bulkQAEl_('bulk-quick-actions-panel')) return true;
     const chat = bulkQAEl_('bulk-chat-messages');
     if(!chat || !chat.parentNode) return false;
-    const panel = document.createElement('div');
+    // The chat comes first. These only fill it in, so they stay folded underneath.
+    const panel = document.createElement('details');
     panel.id = 'bulk-quick-actions-panel';
     panel.innerHTML = `
-      <div style="padding:14px 20px;background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+      <summary style="padding:14px 20px;cursor:pointer;font-size:13px;font-weight:700;background:var(--card);border-top:1px solid var(--border)">Ready-made requests</summary>
+      <div style="padding:0 20px 14px;background:var(--card)">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-          <div style="font-size:11px;font-weight:900;color:var(--lime);letter-spacing:1px;text-transform:uppercase">⚡ Bulk quick actions</div>
-          <div style="font-size:11px;color:var(--dim);line-height:1.45">Use these safe workflows first. Nothing is saved until the review popup is approved.</div>
-          <div style="flex:1"></div>
-          <button type="button" class="btn-sm" onclick="refreshAllPlannerContext()" title="Re-read every audited planner .md from Drive so AI calls use the latest planner content (cache-bust).">↻ Refresh planner context</button>
-          <button type="button" id="bulk-qa-advanced-toggle" class="btn-sm" onclick="bulkQuickActionToggleAdvanced()">Show advanced custom chat</button>
+          <div style="font-size:13px;color:var(--dim);line-height:1.45;flex:1;min-width:220px">Pick from these and the request is written in the chat for you. Nothing is saved until you say yes.</div>
+          <button type="button" class="btn-sm" onclick="refreshAllPlannerContext()" title="Read every teacher planner again, so the assistant uses the latest version.">↻ Refresh planners</button>
         </div>
-        <div id="bulk-qa-advanced-hint" style="font-size:11px;color:var(--dim);padding:8px 10px;margin-bottom:10px;background:rgba(197,232,74,.05);border:1px solid rgba(197,232,74,.15);border-radius:9px">Advanced chat is collapsed. Use quick actions for common review-only workflows, or open custom chat for unusual requests.</div>
         <!-- Tool selectors are populated from the live Tool Inventory / current data. -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">
           <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card2)">
@@ -2736,7 +2710,7 @@ async function refreshAllPlannerContext(){
               </select>
               <button type="button" class="btn-sm" onclick="bulkQARefreshLibrarySelect_()" title="Refresh library list from loaded libraries.json">↻</button>
             </div>
-            <input id="bulk-qa-lesson-title" class="inp" placeholder="Exact lesson title, e.g. Revamp Melbourne" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
+            <input id="bulk-qa-lesson-title" aria-label="Exact lesson title" class="inp" placeholder="Exact lesson title, e.g. Revamp Melbourne" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn-sm" onclick="bulkQuickActionFill('lesson')">Fill prompt</button>
               <button type="button" class="btn-sm" onclick="bulkQuickActionSend('lesson')" style="color:var(--lime);border-color:var(--lime)">Draft now</button>
@@ -2761,11 +2735,10 @@ async function refreshAllPlannerContext(){
           </div>
         </div>
       </div>`;
-    chat.parentNode.insertBefore(panel, chat);
+    chat.parentNode.appendChild(panel);
     bulkQARefreshLibrarySelect_();
     bulkQARefreshToolSelects_();
     bulkQAHideLegacyBulkCards_();
-    bulkQASetAdvancedOpen_(false);
     // Libraries may load after this panel is injected. Refresh the selector for a short
     // window so newly-added libraries appear without a page reload.
     let refreshTries = 0;

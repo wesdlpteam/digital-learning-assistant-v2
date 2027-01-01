@@ -3,7 +3,7 @@ let DATA = [];
 // stamp on the <script src="js/..."> tags in DLA_Studio.html. Bumping the
 // number changes every code file's web address, which forces browsers to
 // download the new code instead of reusing a stale cached copy.
-const APP_VERSION = '5.118';
+const APP_VERSION = '5.119';
 
 // Reliable "get the latest version" action used by the ↻ latest button.
 // Reloads the whole app from the network with a one-off unique address so the
@@ -185,8 +185,10 @@ function cleanTextCorruption_(value){
     return token;
   });
   s = s.replace(/\uFFFD/g, '');
-  s = s.replace(/\b(students|learners|teachers|teams|groups|children|communities|families|parents|humans|elephants|animals)\?\s*([a-z])/gi, '$1’ $2');
-  s = s.replace(/\b(student|learner|teacher|team|group|child|community|family|parent|human|elephant|animal|school|unit|world)\?\s*([a-z])/gi, '$1’s $2');
+  // A capital after the question mark is a new sentence, so "at school? The class" is left alone.
+  const next = put => (m, word, ch) => /[a-z]/.test(ch) ? word + put + ch : m;
+  s = s.replace(/\b(students|learners|teachers|teams|groups|children|communities|families|parents|humans|elephants|animals)\?\s*([a-z])/gi, next('’ '));
+  s = s.replace(/\b(student|learner|teacher|team|group|child|community|family|parent|human|elephant|animal|school|unit|world)\?\s*([a-z])/gi, next('’s '));
   s = s.replace(/([A-Za-z])\?([A-Za-z])/g, '$1’$2');
   s = s.replace(/([A-Za-z0-9)\]\}"”’])\s+\?\s+([A-Za-z0-9(\[\{"“])/g, '$1 — $2');
   s = s.replace(/\s+([,.;:])/g, '$1');

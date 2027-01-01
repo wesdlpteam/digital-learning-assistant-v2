@@ -475,6 +475,8 @@ function clearSession(){
   localStorage.removeItem('dla_data');
   localStorage.removeItem('dla_file_id');
   localStorage.removeItem('dla_user_email');
+  if(window.DlaChat) DlaChat.wipe();
+  CHANGE_HISTORY.length = 0; // or Ctrl+U would undo into whatever is loaded next
   DATA=[];
   DRIVE_FILE_ID=null;
   DRIVE_TOKEN=null;
@@ -1305,7 +1307,7 @@ function clearSession(){
       const header = makeHeaderForCard_(card);
       wrapBulkCardBody_(card);
       const key = card.getAttribute('data-bulk-section-key');
-      const open = state[key] === 'open'; // default collapsed unless previously opened
+      const open = state[key] ? state[key] === 'open' : key === 'bulk-chat-card'; // the chat starts open, other cards folded
       setBulkCardOpen_(card, open, false);
       header.addEventListener('click', function(event){
         if(stopBulkToggleFromControl_(event)) return;
@@ -3374,6 +3376,9 @@ function clearSession(){
     }
     return out;
   }
+
+  // What a save will store for one idea. The Bulk chat shows and compares ideas in this form.
+  window.dlaIdeaAsSaved_ = function(s){ return dqPatchMinecraftLink_(typeof cleanSuggestionObject_ === 'function' ? cleanSuggestionObject_(s) : s); };
 
   function dqSanitiseDataWithLinks_(data){
     dqSanitiseDataSet_(data);
