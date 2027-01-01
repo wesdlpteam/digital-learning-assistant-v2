@@ -1328,8 +1328,8 @@ function buildSugRow(sug, entryIdx, sugIdx){
         <div class="sug-tool">${esc(tool)}</div>
         ${stemBadge}
         <div style="flex:1"></div>
-        <button class="btn-sm" id="${uid}-regen" onclick="regenSingleSug(${entryIdx},${sugIdx})" title="Regenerate this suggestion">↻</button>
-        <button class="btn-sm" onclick="openFeedbackChat('${uid}',${entryIdx},${sugIdx})">💬 feedback</button>
+        <button class="btn-sm" id="${uid}-regen" onclick="regenSingleSug(${entryIdx},${sugIdx})" title="Swap this idea for a new one. Nothing is saved until you approve it." aria-label="Swap ${esc(tool)} for a new idea">↻</button>
+        <button class="btn-sm" onclick="openFeedbackChat('${uid}',${entryIdx},${sugIdx})" aria-label="Give feedback on ${esc(tool)}">💬 feedback</button>
       </div>
       ${stemCycleLabel}
       <div class="sug-desc">${linkify(desc)}</div>
