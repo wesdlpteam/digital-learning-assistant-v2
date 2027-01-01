@@ -1506,12 +1506,14 @@ async function refreshLibrariesFromDrive(){
   LIBRARIES_META = {};
   TOOL_INVENTORY = { approved: [], banned: [], ageRanges: {} };
   LIBRARIES_READY = false;
+  LIBRARIES_LOADED = false;
   LIBRARIES_LOADING_PROMISE = null;
   setStatus('Refreshing libraries from Drive…');
   await ensureLibrariesLoaded(true);
   renderLibraries();
   renderToolInventory();
-  setStatus('Libraries refreshed from Drive ✓');
+  if(LIBRARIES_LOADED) setStatus('Libraries refreshed from Drive ✓');
+  else setStatus('The lesson libraries could not be loaded. Check your internet connection, then reload the page.', 'error');
 }
 
 async function pullLibrariesFromGitHub(){
@@ -1529,6 +1531,7 @@ async function pullLibrariesFromGitHub(){
     
     // Summary of what we pulled
     const libKeys = Object.keys(githubData).filter(k => !k.startsWith('_'));
+    if(!libKeys.some(k => Array.isArray(githubData[k]) && githubData[k].length)) throw new Error('The GitHub copy has no lessons in it, so nothing was changed');
     const summary = libKeys.map(k => {
       const lessons = githubData[k] || [];
       const withDesc = lessons.filter(l => l && l.desc).length;
@@ -1546,6 +1549,7 @@ async function pullLibrariesFromGitHub(){
     LIBRARIES_META = githubData._meta || {};
     libKeys.forEach(k => { LIBRARIES[k] = githubData[k] || []; });
     loadToolInventoryFromMeta(LIBRARIES_META);
+    LIBRARIES_LOADED = librariesHaveLessons();
     
     // Save to Drive (overwrites the Drive copy)
     await saveLibraries();
@@ -1582,6 +1586,7 @@ async function loadLibraries(){
     if(!LIBRARIES.minecraft) LIBRARIES.minecraft = [];
     if(!LIBRARIES.microbit) LIBRARIES.microbit = [];
     if(!LIBRARIES.clickview) LIBRARIES.clickview = [];
+    LIBRARIES_LOADED = librariesHaveLessons();
     return true;
   }
 
@@ -1631,6 +1636,9 @@ async function loadLibraries(){
 }
 
 let LIBRARIES_READY = false;
+// True only once real libraries have arrived from Drive, the public copy or this browser's backup.
+// LIBRARIES_READY is also true after every source has failed, when the libraries are empty.
+let LIBRARIES_LOADED = false;
 let LIBRARIES_LOADING_PROMISE = null;
 function librariesHaveLessons(){
   return Object.keys(LIBRARIES || {}).some(k => k !== '_meta' && Array.isArray(LIBRARIES[k]) && LIBRARIES[k].length);
@@ -1666,8 +1674,18 @@ async function ensureLibrariesLoadedForAI(){
   }).catch(e => { console.warn('Library preload failed:', e); setStatus('AI will continue without lesson-library context', 'error'); return false; });
 }
 
+// Saving before the libraries have loaded would replace the real ones with an empty set.
+// Says so and returns false, so a button can stop before it changes anything.
+function librariesCanSave_(){
+  if(LIBRARIES_LOADED) return true;
+  setStatus('Nothing was saved. The lesson libraries have not loaded.', 'error');
+  alert('Nothing was saved.\n\nThe lesson libraries have not loaded, and saving now could replace them with an empty set.\n\nCheck your internet connection, reload the page, then make your change again.');
+  return false;
+}
+
 // Save libraries.json to Drive (includes _meta)
 async function saveLibraries(){
+  if(!librariesCanSave_()) throw new Error('the lesson libraries have not loaded');
   // Sync TOOL_INVENTORY into LIBRARIES_META so it persists with libraries.json
   LIBRARIES_META._inventory = serialiseToolInventoryForMeta();
   const saveObj = { _meta: LIBRARIES_META };
