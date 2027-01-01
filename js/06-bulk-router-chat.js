@@ -2673,8 +2673,8 @@ async function refreshAllPlannerContext(){
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">
           <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card2)">
             <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px">➕ Find opportunities</div>
-            <select id="bulk-qa-tool" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:6px">${bulkQAToolOptions_()}</select>
-            <select id="bulk-qa-scope" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
+            <select id="bulk-qa-tool" aria-label="Tool to add" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:6px">${bulkQAToolOptions_()}</select>
+            <select id="bulk-qa-scope" aria-label="Which planners to add it to" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
               <option value="">All eligible years</option>${bulkQAYearScopeOptions_()}
             </select>
             <select id="bulk-qa-target" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px" title="How many suggestions to aim for. The AI is told not to stop early until it reaches this many genuine matches.">
@@ -2692,8 +2692,8 @@ async function refreshAllPlannerContext(){
           </div>
           <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card2)">
             <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px">🔁 Replace a tool</div>
-            <select id="bulk-qa-replace-tool" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:6px">${bulkQAReplaceToolOptions_()}</select>
-            <select id="bulk-qa-replace-scope" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
+            <select id="bulk-qa-replace-tool" aria-label="Tool to remove" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:6px">${bulkQAReplaceToolOptions_()}</select>
+            <select id="bulk-qa-replace-scope" aria-label="Which planners to remove it from" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
               ${bulkQAReplaceScopeOptions_()}
             </select>
             <div style="font-size:10px;color:var(--dim);margin:-3px 0 7px;line-height:1.35">Choose <strong>All planners</strong> to replace the tool everywhere it is used.</div>
@@ -2705,7 +2705,7 @@ async function refreshAllPlannerContext(){
           <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card2)">
             <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px">📚 Place lesson</div>
             <div style="display:flex;gap:6px;margin-bottom:6px">
-              <select id="bulk-qa-lesson-library" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:0;flex:1">
+              <select id="bulk-qa-lesson-library" aria-label="Lesson library" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:0;flex:1">
                 ${bulkQALibraryOptions_()}
               </select>
               <button type="button" class="btn-sm" onclick="bulkQARefreshLibrarySelect_()" title="Refresh library list from loaded libraries.json">↻</button>
@@ -2718,13 +2718,13 @@ async function refreshAllPlannerContext(){
           </div>
           <div style="border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--card2)">
             <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px">✨ Improve suggestions</div>
-            <select id="bulk-qa-improve-campus" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:6px">
+            <select id="bulk-qa-improve-campus" aria-label="Campus" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:6px">
               <option value="">Select campus…</option>
               <option>Elsternwick</option>
               <option>Glen Waverley</option>
               <option>St Kilda Road</option>
             </select>
-            <select id="bulk-qa-improve-year" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
+            <select id="bulk-qa-improve-year" aria-label="Year level" class="inp" style="font-size:12px;padding:8px 10px;margin-bottom:8px">
               <option value="">Select year…</option>
               <option>Prep</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option><option>Year 6</option>
             </select>
