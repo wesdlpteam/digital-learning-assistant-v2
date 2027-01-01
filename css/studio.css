@@ -750,3 +750,10 @@ details.sug>.sug-desc{padding:0 22px 20px}
 .dla-try{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .dla-try .btn-sm,.dla-drafts .btn-sm{min-height:36px;text-align:left}
 .dla-both mark{background:rgba(197,232,74,.22);color:inherit;border-radius:3px;padding:0 2px}
+
+/* Lesson Libraries: cards hidden by "Find a lesson", and room for the words on a phone */
+.lib-subject.lib-hidden,.lib-lesson.lib-hidden{display:none!important}
+@media(max-width:600px){
+  .lib-lesson{flex-direction:column!important;align-items:stretch!important}
+  .lib-lesson-title{flex-wrap:wrap}
+}

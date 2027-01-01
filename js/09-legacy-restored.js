@@ -1452,8 +1452,35 @@ function libKeepPlace_(){
     const status = document.getElementById(`lib-${k.key}-status`);
     if(status){ status.textContent = k.status; status.style.color = k.color; }
     if(k.inUse) document.getElementById(`lib-${k.key}-open`)?.focus({ preventScroll: true });
+    if(typeof libFindLessons_ === 'function') libFindLessons_(k.key);
   });
 }
+
+// "Find a lesson" above a long library. It only hides cards on screen. The library itself is never changed.
+function libFindLessons_(key){
+  const box = document.getElementById(`lib-${key}-find`), note = document.getElementById(`lib-${key}-find-note`);
+  const body = document.getElementById(`lib-${key}-body`);
+  if(!box || !body) return;
+  const plain = s => String(s || '').toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9+]+/g, ' ').trim();
+  const words = plain(box.value).split(' ').filter(Boolean);
+  let shown = 0;
+  body.querySelectorAll('.lib-subject').forEach(group => {
+    let here = 0;
+    group.querySelectorAll('.lib-lesson').forEach(card => {
+      const text = plain(group.querySelector('.lib-subject-name').textContent + ' ' + card.querySelector('.lib-lesson-words').textContent);
+      const match = words.every(w => text.includes(w));
+      card.classList.toggle('lib-hidden', !match);
+      if(match) here++;
+    });
+    group.classList.toggle('lib-hidden', !here);
+    shown += here;
+  });
+  if(note) note.textContent = !words.length ? '' : shown ? shown + (shown === 1 ? ' lesson found' : ' lessons found') : 'No lesson here matches. Try fewer words, or clear the box to see them all.';
+}
+document.addEventListener('input', e => {
+  const key = e.target && e.target.getAttribute && e.target.getAttribute('data-lib-find');
+  if(key) libFindLessons_(key);
+});
 
 function renderLibraries(){
   if(typeof renderWebsiteQueue === 'function') renderWebsiteQueue();
@@ -1486,12 +1513,12 @@ function renderLibraries(){
     const lessonsHtml = !lessons.length
       ? '<div style="color:var(--dim);font-size:13px;padding:12px 0">No lessons saved yet. Add your first above, or import a libraries.json file.</div>'
       : Object.entries(bySubject).map(([subj, list]) => `
-        <div style="margin-bottom:18px">
-          <div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px">${esc(subj)} <span style="color:var(--dim);font-weight:600">(${list.length})</span></div>
+        <div class="lib-subject" style="margin-bottom:18px">
+          <div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px"><span class="lib-subject-name">${esc(subj)}</span> <span style="color:var(--dim);font-weight:600">(${list.length})</span></div>
           ${list.map(l => `
-            <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px">
-              <div style="flex:1;min-width:0">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            <div class="lib-lesson" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px">
+              <div class="lib-lesson-words" style="flex:1;min-width:0">
+                <div class="lib-lesson-title" style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
                   <span style="font-size:14px;font-weight:700;color:var(--text)">${esc(l.title)}</span>
                   <span style="font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(197,232,74,0.12);color:var(--lime);font-weight:700">ages ${esc(l.ages)}</span>
                 </div>
@@ -1521,23 +1548,23 @@ function renderLibraries(){
         <p style="font-size:13px;color:var(--dim);margin:14px 0;line-height:1.6">${esc(meta.urlHint || 'Add lessons to this library.')}${meta.urlPattern ? ` (<a href="https://${esc(meta.urlPattern)}" target="_blank" style="color:var(--lime)">${esc(meta.urlPattern)}</a>)` : ''}</p>
 
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
-          <input id="lib-${esc(key)}-url" class="inp" placeholder="Lesson URL (optional)" style="margin-bottom:0;font-size:13px" oninput="libExtractFromUrl('${esc(key)}')">
+          <input id="lib-${esc(key)}-url" class="inp" aria-label="Lesson URL, optional" placeholder="Lesson URL (optional)" style="margin-bottom:0;font-size:13px" oninput="libExtractFromUrl('${esc(key)}')">
           <button class="btn-sm" onclick="libClearForm('${esc(key)}')" style="white-space:nowrap">Clear</button>
         </div>
 
         <div style="display:grid;grid-template-columns:2fr 1fr 1.5fr;gap:8px;margin-bottom:10px">
-          <input id="lib-${esc(key)}-title" class="inp" placeholder="Lesson title" style="margin-bottom:0;font-size:13px">
-          <select id="lib-${esc(key)}-ages" class="inp" style="margin-bottom:0;font-size:13px">
+          <input id="lib-${esc(key)}-title" class="inp" aria-label="Lesson title" placeholder="Lesson title" style="margin-bottom:0;font-size:13px">
+          <select id="lib-${esc(key)}-ages" class="inp" aria-label="Age rating" style="margin-bottom:0;font-size:13px">
             ${ageOptions}
           </select>
-          <select id="lib-${esc(key)}-subject" class="inp" style="margin-bottom:0;font-size:13px">
+          <select id="lib-${esc(key)}-subject" class="inp" aria-label="Subject" style="margin-bottom:0;font-size:13px">
             <option value="">Subject…</option>
             ${subjectOptions}
           </select>
         </div>
 
-        <input id="lib-${esc(key)}-desc" class="inp" placeholder="Short description (elevator pitch — 1-2 sentences, max ~200 chars)" style="margin-bottom:8px;font-size:13px">
-        <textarea id="lib-${esc(key)}-notes" class="inp" placeholder="Teaching notes (optional — pedagogy, lesson stages, assessment cues, ~400-800 chars). Used to help the AI write a deeper unit-connection." style="margin-bottom:10px;font-size:13px;min-height:64px;resize:vertical;line-height:1.5"></textarea>
+        <input id="lib-${esc(key)}-desc" class="inp" aria-label="Short description" placeholder="Short description (elevator pitch — 1-2 sentences, max ~200 chars)" style="margin-bottom:8px;font-size:13px">
+        <textarea id="lib-${esc(key)}-notes" class="inp" aria-label="Teaching notes, optional" placeholder="Teaching notes (optional — pedagogy, lesson stages, assessment cues, ~400-800 chars). Used to help the AI write a deeper unit-connection." style="margin-bottom:10px;font-size:13px;min-height:64px;resize:vertical;line-height:1.5"></textarea>
 
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px">
           <button class="btn-pri" onclick="libAddLesson('${esc(key)}')" style="font-size:13px;padding:10px 16px">+ Add lesson</button>
@@ -1548,6 +1575,8 @@ function renderLibraries(){
           <span style="font-size:10px;color:var(--dim);text-transform:uppercase;font-weight:700;letter-spacing:1.5px">Saved lessons · ${lessons.length}</span>
           <div style="flex:1"></div>
         </div>
+        ${lessons.length > 8 ? `<input type="search" id="lib-${esc(key)}-find" data-lib-find="${esc(key)}" class="inp" aria-label="Find a lesson in ${esc(meta.name)}" placeholder="Find a lesson, e.g. water" style="margin-bottom:8px;font-size:13px">
+        <div id="lib-${esc(key)}-find-note" role="status" style="font-size:12px;color:var(--dim);margin-bottom:12px"></div>` : ''}
         ${lessonsHtml}
       </div>
     </div>`;
