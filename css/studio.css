@@ -757,3 +757,7 @@ details.sug>.sug-desc{padding:0 22px 20px}
   .lib-lesson{flex-direction:column!important;align-items:stretch!important}
   .lib-lesson-title{flex-wrap:wrap}
 }
+
+/* On a short window the menu is taller than the screen, so let it scroll to its last buttons */
+#sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+#sidebar>*{flex-shrink:0}

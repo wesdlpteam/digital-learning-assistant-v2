@@ -8,8 +8,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0d0d'/%3E%3Crect width='32' height='32' rx='8' fill='none' stroke='%23D4A017' stroke-width='1.5' opacity='0.4'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23D4A017' text-anchor='middle' letter-spacing='-1'%3EW%3C/text%3E%3Ccircle cx='25' cy='7' r='4' fill='%23C5E84A'/%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<link rel="stylesheet" href="css/studio.css?v=5.125">
-<link rel="stylesheet" href="css/practice.css?v=5.125">
+<link rel="stylesheet" href="css/studio.css?v=5.126">
+<link rel="stylesheet" href="css/practice.css?v=5.126">
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -62,11 +62,11 @@
     <div id="sidebar-user-email" style="font-size:11px;color:var(--dim);margin-top:4px;word-break:break-all"></div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn-sm dla-footer-back" href="index.html" title="Back to the teacher-facing DLA">← DLA</a>
-      <button class="btn-sm" onclick="downloadJSON()">↓ JSON</button>
-      <button class="btn-sm" onclick="showKeyboardHelp()" title="Keyboard shortcuts">⌨</button>
-      <button class="btn-sm" onclick="forceLatestVersion()" title="Force-load the latest version (use this if new changes aren't showing)" style="color:var(--lime)">↻ latest</button>
-      <button class="btn-sm" onclick="clearSession()" title="Clear session & sign out" style="color:#FF8080">⏏</button>
-      <button class="btn-sm" onclick="showBackendScreen()" title="Backend / AI settings">⚙ backend</button>
+      <button class="btn-sm" onclick="downloadJSON()" title="Download a copy of all the units to this computer">↓ Data file</button>
+      <button class="btn-sm" onclick="showKeyboardHelp()" title="See the keyboard shortcuts">⌨ Shortcuts</button>
+      <button class="btn-sm" onclick="forceLatestVersion()" title="Load the latest version of the Studio. Use this if new changes are not showing" style="color:var(--lime)">↻ Latest</button>
+      <button class="btn-sm" onclick="clearSession()" title="Sign out and go back to the start screen. It asks first" style="color:#FF8080">⏏ Sign out</button>
+      <button class="btn-sm" onclick="showBackendScreen()" title="Connection and AI settings">⚙ Settings</button>
     </div>
   </div>
 </div>
@@ -114,7 +114,7 @@
           🔒 Production mode: Studio only loads the canonical Drive <code style="color:var(--blue)">data.json</code>. Local JSON import and paste loading are disabled to prevent accidental overwrites.
         </div>
         <p style="font-size:10px;color:var(--dim);margin-top:14px;text-align:center;line-height:1.6;font-family:monospace">
-          Optional: set <b>DLA_SHARED_SECRET</b> in GAS and save the matching token in this browser via ⚙ backend.
+          Optional: set <b>DLA_SHARED_SECRET</b> in GAS and save the matching token in this browser via ⚙ Settings.
         </p>
       </div>
     </div>
@@ -177,7 +177,7 @@
 
     <!-- DASHBOARD -->
     <div id="panel-dashboard" class="panel active">
-      <div class="page-title">Dashboard</div>
+      <h1 class="page-title">Dashboard</h1>
       <div class="page-sub" id="db-sub"></div>
       <div id="uoi-pending-banner"></div>
       <div class="stat-grid" id="stat-cards"></div>
@@ -234,7 +234,7 @@
 
     <!-- BROWSE -->
     <div id="panel-browse" class="panel">
-      <div class="page-title">Browse Library</div>
+      <h1 class="page-title">Browse Library</h1>
       <div class="page-sub">All entries across campuses and year levels.</div>
       <div class="studio-filter-row" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
         <select id="f-campus" aria-label="Campus" class="inp" style="width:auto" onchange="renderBrowse()"><option value="">All campuses</option></select>
@@ -249,13 +249,13 @@
     </div>
 
     <div id="panel-practice" class="panel">
-      <div class="page-title">Lesson review</div>
+      <h1 class="page-title">Lesson review</h1>
       <div class="page-sub">Check resources, explore digital skills and see what teams have tried.</div>
       <div id="pr-root"></div>
     </div>
     <!-- AUDIT -->
     <div id="panel-audit" class="panel">
-      <div class="page-title">Audit</div>
+      <h1 class="page-title">Audit</h1>
       <div class="page-sub">See how often each tool is suggested, across the library or by campus and year level. To make changes, go to Bulk.</div>
       <div id="audit-campus-debug" style="font-size:11px;color:var(--dim);margin-bottom:12px;padding:8px 12px;background:var(--card2);border-radius:6px;border:1px solid var(--border)"></div>
       <div class="view-tabs" style="display:none"><!-- only one view, so nothing to choose -->
@@ -280,7 +280,7 @@
 
     <!-- BULK TOOLS -->
     <div id="panel-tools" class="panel">
-      <div class="page-title">Bulk Tools</div>
+      <h1 class="page-title">Bulk Tools</h1>
       <div class="page-sub">Chat with the built-in AI to make changes across your entire library. Manage your tool inventory, and use snapshots to go back if something goes wrong.</div>
 
       <!-- Bulk AI Edit — Chatbot Interface (moved to TOP) -->
@@ -471,7 +471,7 @@
     <!-- SHOUTOUTS -->
     <div id="panel-shoutouts" class="panel">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
-        <div class="page-title">Shoutouts</div>
+        <h1 class="page-title">Shoutouts</h1>
         <button class="btn-sm" onclick="makeShoutoutsNow()" style="margin-left:auto">Make drafts now</button>
         <button class="btn-sm" onclick="loadShoutouts()">↻ Refresh</button>
       </div>
@@ -482,7 +482,7 @@
     <!-- LIVE ANALYTICS -->
     <div id="panel-live" class="panel">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
-        <div class="page-title">Live Analytics</div>
+        <h1 class="page-title">Live Analytics</h1>
         <div id="live-dot" style="width:9px;height:9px;border-radius:50%;background:var(--lime);margin-left:4px"></div>
         <button class="btn-sm" id="btn-refresh-live" onclick="loadLiveAnalytics()" style="margin-left:auto">↻ Refresh</button>
       </div>
@@ -762,22 +762,22 @@
 
 <!-- ?v=APP_VERSION cache-busts the code files. Bump this to match APP_VERSION
      in js/00-config-state-utils.js on every deploy so browsers fetch fresh code. -->
-<script src="js/00-config-state-utils.js?v=5.125"></script>
-<script src="js/01-inventory-helpers.js?v=5.125"></script>
-<script src="js/02-ui-load-navigation.js?v=5.125"></script>
-<script src="js/03-analytics-model.js?v=5.125"></script>
-<script src="js/04-audit-analytics-live.js?v=5.125"></script>
-<script src="js/05-bulk-setup-libraries.js?v=5.125"></script>
-<script src="js/06-bulk-router-chat.js?v=5.125"></script>
-<script src="js/07-bulk-actions.js?v=5.125"></script>
-<script src="js/09-legacy-restored.js?v=5.125"></script>
-<script src="js/08-export-sync-hotfixes.js?v=5.125"></script>
-<script src="js/10-shoutouts.js?v=5.125"></script>
-<script src="js/11-tool-cards.js?v=5.125"></script>
-<script src="js/dla-practice.js?v=5.125"></script>
-<script src="js/tool-access.js?v=5.125"></script>
-<script src="js/12-practice.js?v=5.125"></script>
-<script src="js/idea-recipe.js?v=5.125"></script>
-<script src="js/13-assistant.js?v=5.125"></script>
+<script src="js/00-config-state-utils.js?v=5.126"></script>
+<script src="js/01-inventory-helpers.js?v=5.126"></script>
+<script src="js/02-ui-load-navigation.js?v=5.126"></script>
+<script src="js/03-analytics-model.js?v=5.126"></script>
+<script src="js/04-audit-analytics-live.js?v=5.126"></script>
+<script src="js/05-bulk-setup-libraries.js?v=5.126"></script>
+<script src="js/06-bulk-router-chat.js?v=5.126"></script>
+<script src="js/07-bulk-actions.js?v=5.126"></script>
+<script src="js/09-legacy-restored.js?v=5.126"></script>
+<script src="js/08-export-sync-hotfixes.js?v=5.126"></script>
+<script src="js/10-shoutouts.js?v=5.126"></script>
+<script src="js/11-tool-cards.js?v=5.126"></script>
+<script src="js/dla-practice.js?v=5.126"></script>
+<script src="js/tool-access.js?v=5.126"></script>
+<script src="js/12-practice.js?v=5.126"></script>
+<script src="js/idea-recipe.js?v=5.126"></script>
+<script src="js/13-assistant.js?v=5.126"></script>
 </body>
 </html>
