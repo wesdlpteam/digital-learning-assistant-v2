@@ -666,6 +666,8 @@ function switchTab(tab,btn){
     }).catch(e => setStatus(`Libraries failed to load: ${e.message}`, 'error'));
   }
   if(tab==='libraries'){
+    const shelf=document.getElementById('lib-sections');
+    if(shelf && !shelf.querySelector('.card')) shelf.innerHTML='<div style="color:var(--dim);font-size:14px">Loading the lesson libraries…</div>';
     ensureLibrariesLoaded().then(() => renderLibraries()).catch(e => setStatus(`Libraries failed to load: ${e.message}`, 'error'));
   }
 

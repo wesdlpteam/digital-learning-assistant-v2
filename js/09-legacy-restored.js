@@ -1495,7 +1495,13 @@ function renderLibraries(){
     <option value="10+">10+ (Year 5+)</option>
     <option value="11+">11+ (Year 6 only)</option>`;
 
-  container.innerHTML = keys.map(key => {
+  // A failed load leaves every library empty, and adding a lesson then would save over the real ones.
+  const allEmpty = keys.every(key => !getLibraryLessons(key).length) ? `<div role="alert" style="border:1px solid #FF8080;border-radius:12px;padding:14px 18px;margin-bottom:14px;font-size:14px;line-height:1.6">
+      <div style="color:#FF8080;font-weight:700">No lessons have loaded</div>
+      <div style="color:var(--text)">If there should be lessons here, do not add or import any yet. Saving now could replace the full libraries with an empty set. Check your internet connection, then reload the page.</div>
+    </div>` : '';
+
+  container.innerHTML = allEmpty + keys.map(key => {
     const meta = getLibraryMeta(key);
     const lessons = getLibraryLessons(key);
     const isBuiltIn = key === 'minecraft' || key === 'microbit' || key === 'clickview';
