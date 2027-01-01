@@ -1346,8 +1346,9 @@ function libEditLesson(key, title){
   const arrow = document.getElementById(`lib-${key}-arrow`);
   if(body) body.style.display = 'block';
   if(arrow) arrow.style.transform = 'rotate(180deg)';
-  document.getElementById(`lib-${key}-title`).focus();
-  window.scrollTo({top:0, behavior:'smooth'});
+  const titleEl = document.getElementById(`lib-${key}-title`);
+  titleEl.focus({ preventScroll: true });
+  titleEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
 function libExportAll(){
@@ -1430,10 +1431,35 @@ function libImportAll(event){
 
 // ========== LIBRARIES PANEL RENDERER ==========
 
+// Redrawing the list shuts every library and empties its boxes. Call this before the redraw, then call
+// what it returns afterwards: open libraries, messages, typed words and the keyboard position come back.
+function libKeepPlace_(){
+  const kept = getLibraryKeys().map(key => {
+    const body = document.getElementById(`lib-${key}-body`), status = document.getElementById(`lib-${key}-status`);
+    if(!body || body.style.display === 'none') return null;
+    return {
+      key,
+      status: status ? status.textContent : '',
+      color: status ? status.style.color : '',
+      typed: [...body.querySelectorAll('input, select, textarea')].map(el => [el.id, el.value]),
+      inUse: body.contains(document.activeElement)
+    };
+  }).filter(Boolean);
+  return () => kept.forEach(k => {
+    if(!document.getElementById(`lib-${k.key}-body`)) return;
+    libToggleSection(k.key);
+    k.typed.forEach(([id, value]) => { const el = document.getElementById(id); if(el) el.value = value; });
+    const status = document.getElementById(`lib-${k.key}-status`);
+    if(status){ status.textContent = k.status; status.style.color = k.color; }
+    if(k.inUse) document.getElementById(`lib-${k.key}-open`)?.focus({ preventScroll: true });
+  });
+}
+
 function renderLibraries(){
   if(typeof renderWebsiteQueue === 'function') renderWebsiteQueue();
   const container = document.getElementById('lib-sections');
   if(!container) return;
+  const backToPlace = libKeepPlace_();
 
   const keys = getLibraryKeys();
   const ageOptions = `<option value="">Age rating…</option>
@@ -1526,6 +1552,7 @@ function renderLibraries(){
       </div>
     </div>`;
   }).join('');
+  backToPlace();
 }
 
 // ========== END LIBRARIES PANEL ==========
