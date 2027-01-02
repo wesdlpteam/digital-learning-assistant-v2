@@ -149,11 +149,15 @@ window.addEventListener('resize', scheduleChartResize_);
 window.addEventListener('orientationchange', scheduleChartResize_);
 
 /* ---------- Small helpers ---------- */
-function fmtDay_(d){ return d ? d.toLocaleDateString('en-AU', { day:'numeric', month:'short' }) : ''; }
+// Made once. Making a date format for every row was most of the wait when Analytics opened.
+const DAY_FORMAT_ = new Intl.DateTimeFormat('en-AU', { day:'numeric', month:'short' });
+const DATE_FORMAT_ = new Intl.DateTimeFormat('en-AU', { day:'numeric', month:'short', year:'2-digit' });
+const TIME_FORMAT_ = new Intl.DateTimeFormat('en-AU', { hour:'numeric', minute:'2-digit' });
+const write_ = (format, d) => isNaN(d) ? 'Invalid Date' : format.format(d);
+function fmtDay_(d){ return d ? write_(DAY_FORMAT_, d) : ''; }
 function fmtWhen_(d){
   if(!d) return 'date unknown';
-  return d.toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'2-digit' }) + ', ' +
-    d.toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' });
+  return write_(DATE_FORMAT_, d) + ', ' + write_(TIME_FORMAT_, d);
 }
 function plural_(n, one, many){ return n + ' ' + (n === 1 ? one : (many || one + 's')); }
 function windowStart_(m, n){ return new Date(m.now.getTime() - (n || 1) * AM_WINDOW_DAYS * AM_DAY_MS); }

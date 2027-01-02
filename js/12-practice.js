@@ -53,6 +53,13 @@ var DlaPracticeStudio=(function(){
       return {...r,i,score,broken,shared,school,redirect,repeated,access,outside,stale,alerts,sourceIssue:source.points<source.max};
     });
   }
+  // Checking every activity is slow, and a filter or a tab changes none of them. Keep the last result until a unit, the tool list, the link report or a tip changes.
+  let kept=null;
+  function checked(units,inventory,report,tips){
+    const key=JSON.stringify([units,inventory,report,tips===undefined?'none':{tips}]);
+    if(!kept||kept.key!==key||kept.units.length!==units.length||kept.units.some((u,i)=>u!==units[i]))kept={key,units:[...units],rows:evaluate(units,inventory,report,tips)};
+    return kept.rows;
+  }
   function suggest(target,rows,library={},report={}){
     const pool=new Map(),existing=new Set(target.refs.map(x=>x.url));
     const context=[target.u.ci,target.u.lo,target.s.d].join(' ');
@@ -360,7 +367,7 @@ var DlaPracticeStudio=(function(){
     const root=host();
     if(!root)return;
     const sections={lessons:'Activities',skills:'Skills',adoption:'Team use',tips:'Teacher tips',draft:'Fortnightly idea'};
-    rows=evaluate(DATA,inv(),report,demo()?undefined:approvals);
+    rows=checked(DATA,inv(),report,demo()?undefined:approvals);
     const years=[...new Set(DATA.map(u=>u.yl))].sort((a,b)=>P.year(a)-P.year(b));
     const archive=state.view==='lessons'&&state.focus==='legacy';
     const group=rows.filter(r=>filter(r)&&r.extra===archive);
@@ -479,5 +486,5 @@ var DlaPracticeStudio=(function(){
     await present;
     if(present===reviewPromise)draw();
   }
-  return {open,evaluate,metrics,progression,eligibleTip,feedbackText,suggest,message};
+  return {open,evaluate,checked,metrics,progression,eligibleTip,feedbackText,suggest,message};
 })();
