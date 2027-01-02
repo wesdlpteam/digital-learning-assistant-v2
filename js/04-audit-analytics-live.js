@@ -1015,7 +1015,10 @@ function renderToolRankings(scope){
   const mostId = 'rankings-most-used-chart';
   const host = document.getElementById(mostId);
   const showIntent = !(m.unavailable && m.unavailable.intent);
-  const tools = amToolUsage(m, scope).slice(0, 12);
+  const clicked = amToolUsage(m, scope), tools = clicked.slice(0, 12), rest = clicked.slice(12);
+  const more = (n, html) => n ? `<details class="audit-more"><summary>${plural_(n, 'more tool')}</summary>${html}</details>` : '';
+  const moreEl = document.getElementById('rankings-more');
+  if(moreEl) moreEl.innerHTML = more(rest.length, rest.map(t => `<div class="rank-row"><span class="rank-body rank-tool">${esc(t.tool)}</span><span class="rank-count">${t.used} used${showIntent ? `, ${t.intents} going to try` : ''}</span></div>`).join(''));
   if(!tools.length){
     disposeChart_(mostId);
     if(host){
@@ -1056,12 +1059,12 @@ function renderToolRankings(scope){
   if(!deadEl) return;
   const dead = suggestionUsage_(m, scope)
     .filter(t => t.suggested >= 3 && (t.used === 0 || t.suggested / t.used >= 10))
-    .slice(0, 8);
-  deadEl.innerHTML = dead.length
-    ? dead.map(t => `<div class="dead-row">
+    .map(t => `<div class="dead-row">
         <div class="dead-tool">${esc(t.tool)}</div>
         <div class="dead-sub">Suggested ${t.suggested}× · ${plural_(t.used, 'use click')}</div>
-      </div>`).join('')
+      </div>`);
+  deadEl.innerHTML = dead.length
+    ? dead.slice(0, 8).join('') + more(dead.length - Math.min(8, dead.length), dead.slice(8).join(''))
     : '<div class="empty-msg">No tools meet this filter.</div>';
 }
 
