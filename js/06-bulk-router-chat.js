@@ -1150,8 +1150,23 @@ function unitMatchesSearch_(e, typed, extra){
     || getSugs(e).some(s=>sugTool(s).toLowerCase().includes(q)||sugDesc(s).toLowerCase().includes(q));
 }
 
+// The tool menu on Browse. Tools first, then STEM builds, whose titles far outnumber them. Rebuilt when an idea changes.
+function fillBrowseToolMenu_(){
+  const el=document.getElementById('f-tool'); if(!el) return;
+  const groups={'Tools':new Set(),'STEM builds':new Set(),'Older builds, hidden from teachers':new Set()}, [tools,builds,older]=Object.values(groups);
+  DATA.forEach(e=>{ const list=getSugs(e); list.forEach((s,i)=>{ const name=sugTool(s); if(name) (stemSlot_(e,i)?builds:archivedBuild_(list,i)?older:tools).add(name); }); });
+  builds.forEach(n=>{ if(tools.has(n)) builds.delete(n); });
+  older.forEach(n=>{ if(tools.has(n)||builds.has(n)) older.delete(n); });
+  const html='<option value="">All tools</option>'+Object.entries(groups).filter(([,names])=>names.size).map(([label,names])=>
+    `<optgroup label="${label}">${[...names].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`).join('');
+  if(el._menuHtml===html && el.lastElementChild?.tagName==='OPTGROUP') return; // loading the units adds a plain list after the groups
+  const chosen=el.value; el.innerHTML=html; el._menuHtml=html;
+  el.value=[...el.options].some(o=>o.value===chosen)?chosen:'';
+}
+
 function renderBrowse(){
   ensureHumanVerificationStyles_();
+  if(typeof fillBrowseToolMenu_==='function') fillBrowseToolMenu_();
   const ca=document.getElementById('f-campus')?.value||'';
   const yr=document.getElementById('f-year')?.value||'';
   const q=(document.getElementById('f-search')?.value||'').trim();
