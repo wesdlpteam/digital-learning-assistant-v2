@@ -330,9 +330,9 @@ function renderComparison(){
 }
 
 document.addEventListener('keydown', function(e){
-  // The two "Replace this tool" pop-ups hold no writing, so Escape may close them from anywhere in them.
-  const chooser=document.getElementById('slot-tool-picker-overlay')||document.getElementById('regen-chooser-overlay');
-  if(e.key==='Escape' && chooser){ chooser.remove(); return; }
+  // The Shortcuts window and the two "Replace this tool" pop-ups hold no writing, so Escape may close them from anywhere.
+  const chooser=document.getElementById('keyboard-help-overlay')||document.getElementById('slot-tool-picker-overlay')||document.getElementById('regen-chooser-overlay');
+  if(e.key==='Escape' && chooser){ chooser.remove(); chooser.cameFrom?.focus?.(); return; }
 
   if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
   
@@ -384,10 +384,13 @@ function navigateBrowseEntry(dir){
   const rows=document.querySelectorAll('#browse-list .row');
   if(!rows.length) return;
   
-  const cur=[...rows].findIndex(r=>r.classList.contains('kb-focus'));
+  // Start from the unit the keyboard is on, such as the one just closed
+  const on=[...rows].findIndex(r=>r.contains(document.activeElement));
+  const cur=on!==-1?on:[...rows].findIndex(r=>r.classList.contains('kb-focus'));
   const next=cur===-1?0:Math.max(0,Math.min(rows.length-1,cur+dir));
   rows.forEach(r=>r.classList.remove('kb-focus'));
   rows[next].classList.add('kb-focus');
+  rows[next].querySelector('.row-open')?.focus({preventScroll:true}); // so Enter opens it
   rows[next].scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 
@@ -396,20 +399,23 @@ function showKeyboardHelp(){
   if(existing){ existing.remove(); return; }
   const overlay=document.createElement('div');
   overlay.id='keyboard-help-overlay';
+  overlay.cameFrom=document.activeElement;
+  const shut=()=>{ overlay.remove(); overlay.cameFrom?.focus?.(); };
   overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;display:flex;align-items:center;justify-content:center';
-  overlay.onclick=e=>{ if(e.target===overlay) overlay.remove(); };
+  overlay.onclick=e=>{ if(e.target===overlay) shut(); };
   const shortcuts=[
-    ['j / k','Navigate entries in Browse'],
-    ['b','Back from entry detail'],
+    ['j / k','Next or previous unit, in Browse or with a unit open'],
+    ['Enter','Open the chosen unit'],
+    ['b','Close the unit and go back to the list'],
     ['Ctrl/Cmd + U','Undo last change'],
-    ['1–5','Switch tabs (Dashboard, Browse, Audit, Bulk Tools, Analytics)'],
-    ['/','Focus search in Browse'],
-    ['Escape','Close any open panel'],
+    ['1–5','Go to Dashboard, Browse, Audit, Bulk or Analytics'],
+    ['/','Search in Browse'],
+    ['Escape','Close this window'],
     ['?','Show this help'],
   ];
-  overlay.innerHTML=`<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:480px;width:100%">
+  overlay.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:480px;width:100%">
     <div style="display:flex;align-items:center;margin-bottom:18px">
-      <span style="font-size:18px;font-weight:900">Keyboard Shortcuts</span>
+      <span style="font-size:18px;font-weight:900">Keyboard shortcuts</span>
       <button id="keyboard-help-close" type="button" aria-label="Close keyboard shortcuts" style="margin-left:auto;background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:18px">✕</button>
     </div>
     ${shortcuts.map(([key,desc])=>`<div style="display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--border)">
@@ -419,7 +425,8 @@ function showKeyboardHelp(){
     <div style="margin-top:14px;font-size:12px;color:var(--dim)">Press <kbd style="background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px">?</kbd> anytime to show this</div>
   </div>`;
   document.body.appendChild(overlay);
-  document.getElementById('keyboard-help-close')?.addEventListener('click', () => overlay.remove());
+  const close=document.getElementById('keyboard-help-close');
+  if(close){ close.addEventListener('click', shut); close.focus(); }
 }
 
 function renderCoverageHeatmap(){
