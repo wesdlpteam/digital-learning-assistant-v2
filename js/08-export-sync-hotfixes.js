@@ -977,6 +977,22 @@ function clearSession(){
       + '</div>';
   }
 
+  function auditMoreLabel_(n){
+    return n + ' more tool' + (n === 1 ? '' : 's') + (AUDIT_INCLUDE_STEM_LOCAL ? ' and STEM builds' : '');
+  }
+  // The most suggested tools, then a line that opens the rest, so a missing tool never looks unused.
+  function auditBarsHtml_(pairs, colour, limit){
+    var mx = pairs[0]?.[1] || 1;
+    var bars = pairs.map(function(pair){
+      return '<div style="margin-bottom:12px">'
+        + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px"><span>' + esc(pair[0]) + '</span><span style="color:var(--dim)">' + pair[1] + '\u00d7</span></div>'
+        + '<div style="height:6px;background:var(--card2);border-radius:3px"><div style="height:100%;border-radius:3px;background:' + colour + ';width:' + Math.round((pair[1]/mx)*100) + '%"></div></div>'
+        + '</div>';
+    });
+    var rest = bars.slice(limit);
+    return bars.slice(0, limit).join('') + (rest.length ? '<details class="audit-more"><summary>' + auditMoreLabel_(rest.length) + '</summary>' + rest.join('') + '</details>' : '');
+  }
+
   renderAuditChart = window.renderAuditChart = function(){
     var stats = computeStats({ includeStem: AUDIT_INCLUDE_STEM_LOCAL });
     var container = document.getElementById('audit-chart');
@@ -1005,11 +1021,12 @@ function clearSession(){
       var card = document.createElement('div');
       card.className = 'card';
       var warningNote = stats.incompleteCount > 0
-        ? ' <span style="color:#FF8080;font-size:11px;font-weight:600">· ' + stats.incompleteCount + (stats.incompleteCount === 1 ? ' unit still needs' : ' units still need') + ' ideas or a check</span>'
+        ? ' <span style="color:#FF8080;font-size:11px;font-weight:600">' + stats.incompleteCount + (stats.incompleteCount === 1 ? ' unit still needs' : ' units still need') + ' ideas or a check</span>'
         : '';
       card.innerHTML = '<span class="label">How often each tool is suggested · ' + stats.total + ' in total · click a bar to see the ideas</span>' + warningNote;
 
-      var top = stats.sorted.slice(0,50);
+      var top = stats.sorted;
+      var barsInto = card;
       var mx = top[0].count || 1;
       top.forEach(function(item, rankIdx){
         var name = item.name;
@@ -1072,7 +1089,13 @@ function clearSession(){
         head.appendChild(track);
         wrap.appendChild(head);
         wrap.appendChild(dd);
-        card.appendChild(wrap);
+        if(rankIdx === 50){
+          barsInto = document.createElement('details');
+          barsInto.className = 'audit-more';
+          barsInto.innerHTML = '<summary>' + auditMoreLabel_(top.length - 50) + '</summary>';
+          card.appendChild(barsInto);
+        }
+        barsInto.appendChild(wrap);
       });
       container.appendChild(card);
       return;
@@ -1083,8 +1106,7 @@ function clearSession(){
       campuses.forEach(function(campus){
         var tools = stats.campusTools[campus] || {};
         var totalSugs = Object.values(tools).reduce(function(a,b){ return a+b; }, 0);
-        var sorted = Object.entries(tools).sort(function(a,b){ return b[1]-a[1] || a[0].localeCompare(b[0]); }).slice(0,12);
-        var mx = sorted[0]?.[1] || 1;
+        var sorted = Object.entries(tools).sort(function(a,b){ return b[1]-a[1] || a[0].localeCompare(b[0]); });
         var col = caCol(campus);
         var card = document.createElement('div');
         card.className = 'card';
@@ -1099,12 +1121,7 @@ function clearSession(){
           container.appendChild(card);
           return;
         }
-        sorted.forEach(function(pair){
-          html += '<div style="margin-bottom:12px">'
-            + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px"><span>' + esc(pair[0]) + '</span><span style="color:var(--dim)">' + pair[1] + '\u00d7</span></div>'
-            + '<div style="height:6px;background:var(--card2);border-radius:3px"><div style="height:100%;border-radius:3px;background:' + col + ';width:' + Math.round((pair[1]/mx)*100) + '%"></div></div>'
-            + '</div>';
-        });
+        html += auditBarsHtml_(sorted, col, 12);
         card.innerHTML = html;
         container.appendChild(card);
       });
@@ -1136,18 +1153,12 @@ function clearSession(){
       return;
     }
     yearsWithData.forEach(function(year){
-      var sorted = Object.entries(scopedStats.yearTools[year]).sort(function(a,b){ return b[1]-a[1] || a[0].localeCompare(b[0]); }).slice(0,10);
-      var mx = sorted[0]?.[1] || 1;
+      var sorted = Object.entries(scopedStats.yearTools[year]).sort(function(a,b){ return b[1]-a[1] || a[0].localeCompare(b[0]); });
       var card = document.createElement('div');
       card.className = 'card';
       card.style.marginBottom = '14px';
       var html = '<div style="font-weight:800;font-size:17px;color:var(--lime);margin-bottom:14px">' + year + (AUDIT_YEAR_CAMPUS ? ' — ' + AUDIT_YEAR_CAMPUS : '') + '</div>';
-      sorted.forEach(function(pair){
-        html += '<div style="margin-bottom:12px">'
-          + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px"><span>' + esc(pair[0]) + '</span><span style="color:var(--dim)">' + pair[1] + '\u00d7</span></div>'
-          + '<div style="height:6px;background:var(--card2);border-radius:3px"><div style="height:100%;border-radius:3px;background:' + colForYear + ';width:' + Math.round((pair[1]/mx)*100) + '%"></div></div>'
-          + '</div>';
-      });
+      html += auditBarsHtml_(sorted, colForYear, 10);
       card.innerHTML = html;
       container.appendChild(card);
     });

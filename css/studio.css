@@ -218,6 +218,9 @@
 .audit-row-year{flex:0 0 62px}
 .audit-row-slot{flex:0 0 86px;font-size:11px}
 .audit-row-unit{flex:1;min-width:0}
+.audit-more>summary{padding:12px 0;font-size:13px;font-weight:700;color:var(--lime);cursor:pointer}
+.audit-more[open]>summary{margin-bottom:6px}
+.audit-more>summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:6px}
 .team-cell[title]{cursor:pointer}
 .team-cell.team-picked{outline:2px solid var(--lime);outline-offset:-2px}
 .team-detail{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--text)}
