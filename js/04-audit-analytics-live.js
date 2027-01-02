@@ -214,6 +214,16 @@ async function getAnalyticsSheetTz(){
 }
 
 /* ---------- Load + render ---------- */
+// Plain words for a screen that could not load: what happened, what to do next, then the technical detail.
+function loadErrorHtml_(what, err, retry){
+  const raw=err && err.message ? err.message : String(err || '');
+  const next=/failed to fetch|networkerror|load failed/i.test(raw) ? `Check your internet connection, then ${retry}.`
+    : /401|expired|invalid authentication|unauthenticated|credential/i.test(raw) ? 'Your Google sign-in may have run out. Reload the page and sign in again.'
+    : /403|permission/i.test(raw) ? 'Your Google account may not have access. Check you are signed in with your Wesley account.'
+    : `Wait a minute, then ${retry}.`;
+  return `<div role="alert" style="font-size:14px;line-height:1.6"><div style="color:#FF8080;font-weight:700">${esc(what)}</div><div style="color:var(--text)">${esc(next)}</div>${raw ? `<div style="color:var(--dim);font-size:12px;margin-top:6px">Details: ${esc(raw)}</div>` : ''}</div>`;
+}
+
 async function loadLiveAnalytics(){
   const loading = document.getElementById('live-loading');
   const contentEl = document.getElementById('live-content');
@@ -274,7 +284,7 @@ async function loadLiveAnalytics(){
   }catch(e){
     window._analyticsModel = null;
     if(lastUpdated) lastUpdated.textContent = 'Refresh failed. Press Refresh to try again.';
-    if(loading) loading.innerHTML = `<div style="color:#FF8080;font-size:14px">Failed to load: ${esc(e.message)}</div>`;
+    if(loading) loading.innerHTML = loadErrorHtml_('The analytics could not be loaded.', e, 'press Refresh');
     if(dot) dot.style.background = '#FF8080';
     console.error(e);
   }
