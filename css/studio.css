@@ -708,6 +708,10 @@ button.stat-card{display:flex;flex-direction:column;justify-content:flex-start;a
 .row-open,.row .row-open{min-width:0;min-height:0;max-width:100%;padding:4px 0;margin:-4px 0;background:none;border:0;border-radius:4px;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .nav-item:focus-visible,.stat-card:focus-visible,.row-open:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .kb-focus .row-open:focus-visible{outline:none}
+/* Unit page: Back, then a step either way through the list it was opened from */
+.entry-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px}
+.entry-bar .back-btn{margin:0}
+#entry-steps{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* The unit heading already says it is verified. The label on each idea covered the redo and feedback buttons. */
 body #entry-sugs .sug.human-verified-lesson-glow::after{content:none}
 /* An older idea, folded away. */

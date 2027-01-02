@@ -375,8 +375,8 @@ function switchTabByKey(tab){
 let BROWSE_ENTRY_CACHE=[];
 function navigateBrowseEntry(dir){
   if(CURRENT_ENTRY_IDX!==null){
-    
-    const newIdx=CURRENT_ENTRY_IDX+dir;
+    const units=(typeof LIST_PLACE!=='undefined'&&LIST_PLACE?.units)||[], at=units.indexOf(CURRENT_ENTRY_IDX);
+    const newIdx=at<0?CURRENT_ENTRY_IDX+dir:units[at+dir];
     if(newIdx>=0&&newIdx<DATA.length) openEntry(newIdx);
     return;
   }

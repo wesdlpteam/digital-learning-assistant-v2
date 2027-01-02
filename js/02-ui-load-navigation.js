@@ -702,14 +702,30 @@ function browserBack_(){
 if(typeof window!=='undefined' && window.addEventListener) window.addEventListener('popstate',browserBack_);
 
 let LIST_PLACE=null; // where the curator was in the list, so Back can return there
+// The units in the list on screen (Browse with its filters, or the Dashboard), in order
+function listedUnits_(){
+  const rows=[...document.querySelectorAll('.panel.active :is(#browse-list,#issues-list) .row')];
+  return [...new Set(rows.map(r=>parseInt((r.getAttribute('onclick')||'').match(/openEntry\((\d+)\)/)?.[1],10)).filter(i=>i>=0))];
+}
+function showUnitSteps_(idx){
+  const box=document.getElementById('entry-steps'); if(!box) return;
+  const units=LIST_PLACE?.units||[], at=units.indexOf(idx);
+  const step=(name,label,i)=>{
+    const u=DATA[i];
+    return `<button type="button" class="back-btn" data-step="${name}" ${u?`aria-label="${label} unit: ${esc(u.th)}, ${esc(u.ca)} ${esc(u.yl)}" title="${esc(u.th)}, ${esc(u.ca)} ${esc(u.yl)}" onclick="openEntry(${i})"`:'disabled'}>${label}</button>`;
+  };
+  box.innerHTML=at<0||units.length<2?'':step('previous','Previous',units[at-1])+`<span>${at+1} of ${units.length}</span>`+step('next','Next',units[at+1]);
+}
 async function openEntry(idx){
-  if(!document.getElementById('panel-entry').classList.contains('active')) LIST_PLACE={y:window.scrollY,el:document.activeElement};
+  if(!document.getElementById('panel-entry').classList.contains('active')) LIST_PLACE={y:window.scrollY,el:document.activeElement,units:typeof listedUnits_==='function'?listedUnits_():[]};
+  const step=document.activeElement?.dataset?.step; // stay on Next when Next was pressed
   // Render immediately — don't wait for Drive
   CURRENT_ENTRY_IDX=idx;
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('panel-entry').classList.add('active');
   renderEntry(idx);
   window.scrollTo({top:0,behavior:'instant'});
-  document.querySelector('#panel-entry .back-btn')?.focus({preventScroll:true});
+  if(typeof showUnitSteps_==='function') showUnitSteps_(idx);
+  ((step&&document.querySelector(`#entry-steps [data-step="${step}"]:not(:disabled)`))||document.querySelector('#panel-entry .back-btn'))?.focus({preventScroll:true});
   if(typeof history!=='undefined') rememberUnitOpen_();
 }
